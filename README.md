@@ -1,6 +1,6 @@
 # Recall for Mac
 
-[![A sea made of chat bubbles at sunrise, under the words: Find anything anyone ever sent you.](assets/share.jpg)](https://kushals256.github.io/recall/)
+[![A whale made of chat bubbles swims under a sea of more chat bubbles at sunrise. Above it, the words: Find anything anyone ever sent you.](assets/share.jpg)](https://kushals256.github.io/recall/)
 
 Find anything anyone ever sent you on WhatsApp: passwords, codes, links, amounts, words inside photos and PDFs. Search runs entirely on your Mac.
 
