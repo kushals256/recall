@@ -2,6 +2,7 @@
 
    One camera, sinking as you scroll. Above the water: a sky, and a swell made of chat bubbles.
    Below it: older messages hanging in the dark, down to a seabed of the very first ones.
+   They keep out of the way: never behind words, never in a pile. While you search, what doesn't match sinks.
 
    Screen maths (CSS pixels): a point at height y and distance d lands at  horizon - F * (y - cam) / d.
    The waterline belongs to the page: it sits at the hero's bottom edge and scrolls with it. */
@@ -12,7 +13,7 @@ window.Sea = (() => {
   if (!gl) { document.documentElement.classList.add("no-sea"); return null; }
 
   const NEAR = 7;                    // distance where 1 page pixel = 1 scene pixel
-  const DX = 2.2, DZ = 1.45, FAR = 104;
+  const DX = 2.7, DZ = 1.9, FAR = 104, ZONES = 12;
   const PPU = 250;                   // atlas pixels per scene unit
   const chats = window.CHATS;
 
@@ -88,7 +89,7 @@ vec3 seaTop(vec2 px){
   float fr = .04 + .96*pow(1. - max(dot(-v, n), 0.), 4.);
   vec3 c = mix(vec3(.150,.430,.560), up, clamp(fr*1.1, 0., .90));
   vec3 sd = normalize(vec3(uSun, -1.)); float g = max(dot(r, sd), 0.);
-  c += vec3(1.,.86,.58)*(pow(g, 240.)*1.8 + pow(g, 20.)*.26);
+  c += vec3(1.,.86,.58)*(pow(g, 260.)*1.15 + pow(g, 22.)*.13);
   return mix(c, vec3(.965,.915,.815), 1. - exp(-d*.0125));
 }
 vec3 under(vec2 px){
@@ -128,9 +129,10 @@ void main(){
 }`;
 
   const TILE_VS = COMMON + `
-uniform int uMode, uM, uCount; uniform ivec2 uGrid; uniform float uFlow, uRing, uRise, uColumn, uBand; uniform vec2 uFrom;
+uniform int uMode, uM, uLanes; uniform ivec2 uGrid; uniform float uFlow, uRing, uRise, uColumn, uEdge, uBand, uSift; uniform vec2 uFrom;
+uniform vec4 uClear; uniform vec2 uHang; uniform vec3 uZone[${ZONES}];
 uniform sampler2D uMsg, uLit;
-out vec2 vL, vUV, vPx; flat out vec2 vHalf; flat out vec4 vA; flat out vec3 vB;
+out vec2 vL, vUV; flat out vec2 vHalf; flat out vec4 vA; flat out vec3 vB;
 uint pcg(uint v){ uint s = v*747796405u + 2891336453u, w = ((s >> ((s >> 28u) + 4u)) ^ s)*277803737u; return (w >> 22u) ^ w; }
 vec4 rnd(uint s){ uvec4 r; r.x = pcg(s); r.y = pcg(r.x); r.z = pcg(r.y); r.w = pcg(r.z); return vec4(r)/4294967295.; }
 const vec4 GONE = vec4(2., 2., 2., 1.);
@@ -138,25 +140,30 @@ const float DX = ${DX.toFixed(2)}, DZ = ${DZ.toFixed(2)}, FAR = ${FAR.toFixed(1)
 void main(){
   vec2 k = vec2(gl_VertexID & 1, gl_VertexID >> 1)*2. - 1.;
   float ratio = uRes.x*.5/uF;
-  vec3 P; vec3 R, U; int m; float d, lit = 0., light = 1., spec = 0., K = 0.; vec4 a, b;
-  if (uMode == 2) {                                              // hanging in the water, far ones first
-    float fi = (float(gl_InstanceID) + .5)/float(uCount);
-    uint seed = uint(gl_InstanceID)*7919u + 11u; vec4 r = rnd(seed);
-    d = mix(46., 8.2, pow(fi, .72));
-    float V = d*1.75 + 5., n = floor(uH/V - r.y + .5), y = (n + r.y)*V;
-    vec4 q = rnd(seed ^ uint(int(n) + 90000));
-    K = clamp(-y/uDepth, 0., 1.);
-    m = int(clamp(.10 + K*.90 + (q.x - .5)*.30, 0., .9999)*float(uM));
+  vec3 P; vec3 R, U; int m; float d, lit = 0., light = 1., spec = 0., show = 1., say = 1.; vec4 a, b;
+  if (uMode == 2) {                                              // hanging in the water: a lane down each side, the rest across the middle
+    int lane = gl_InstanceID % uLanes; float V = uHang.y, n = floor((uH + uHz*uHang.x/uF)/V) + 1. - float(gl_InstanceID/uLanes);
+    uint seed = uint(int(n) + 70000)*131u + uint(lane)*7919u + 800u; vec4 r = rnd(seed), q = rnd(seed ^ 977u);
+    d = uHang.x*(1. + (r.z - .5)*.14);
+    float y = (n + float(lane & 1)*.5 + (r.y - .5)*.30)*V, x, px = d/uF;
+    m = 20 + int(clamp(-n*V/uDepth, 0., 1.)*float(uM - 60)) + int(mod(float(lane)*13. - n*7., 40.));   // older as you sink, and no two alike near each other
     a = texelFetch(uMsg, ivec2(m, 0), 0); b = texelFetch(uMsg, ivec2(m, 1), 0);
-    float x = (r.x*2. - 1.)*(d*ratio + 1.5), keep = uColumn/uF*d;
-    if (d < 17.) {                                               // near ones stay out of the reading column
-      float room = d*ratio - keep;
-      if (room < .5) { gl_Position = GONE; return; }
-      x = sign(r.x - .5)*(keep + b.x*.5 + abs(r.x*2. - 1.)*(room + .8));
+    float edge = (uRes.x*.5 - uEdge)*px, col = min(uColumn*px, edge), room = edge - col - b.x;
+    if (lane < 2) {                                              // down the sides: whole bubbles only, and only where there is a side
+      if (edge - col < 40.*px) { gl_Position = GONE; return; }
+      x = (lane == 0 ? -1. : 1.)*(room > 0. ? col + b.x*.5 + r.x*room : edge - b.x*.5);
     }
-    y += sin(uT*.27 + r.z*6.28)*.16; x += sin(uT*.19 + r.w*6.28)*.14;
+    else { float w = 2.*col/float(uLanes - 2); x = -col + (float(lane - 2) + .5)*w + (r.x - .5)*max(w - b.x - 12.*px, 0.); }
+    y += sin(uT*.27 + r.z*6.28)*.10; x += sin(uT*.19 + r.w*6.28)*.08;
     if (y > -.9 || y < uFloor + 1.2) { gl_Position = GONE; return; }
-    float ro = (r.w - .5)*.34 + sin(uT*.21 + r.x*6.28)*.03, ya = (q.y - .5)*.95, pi = (q.z - .5)*.5;
+    // the sea makes room for words: page pixels from the middle, and below the waterline
+    float sx = abs(x)/px - b.x*.5/px, sy = uHz - (y - uH)/px - uW, hy = b.y*.5/px, mist = min(100., uRes.x*.12);
+    for (int i = 0; i < ${ZONES}; i++) {
+      vec3 z = uZone[i];
+      if (sx < z.z) show *= 1. - smoothstep(z.x - 30. - mist, z.x - 30., sy + hy)*(1. - smoothstep(z.y + 30., z.y + 30. + mist, sy - hy));
+    }
+    if (show < .01) { gl_Position = GONE; return; }
+    float ro = (r.w - .5)*.20 + sin(uT*.21 + r.x*6.28)*.02, ya = (q.y - .5)*.60, pi = (q.z - .5)*.35;
     R = vec3(cos(ro)*cos(ya), sin(ro), sin(ya)); U = vec3(-sin(ro), cos(ro)*cos(pi), sin(pi));
     P = vec3(x, y, d);
   } else {                                                       // afloat on the swell, or lying on the seabed
@@ -164,7 +171,7 @@ void main(){
     float st = uFlow/DZ, whole = floor(st); int id = int(whole) - row;
     vec4 r = rnd(uint(id + 200000)*2099u + uint(col)*37u + uint(uMode)*977u);
     d = FAR - (float(row) + st - whole + (r.z - .5)*.7)*DZ;
-    float x = (float(col) - float(uGrid.x - 1)*.5 + (r.x - .5)*.55 + ((id & 1) == 0 ? .25 : -.25))*DX;
+    float x = (float(col) - float(uGrid.x - 1)*.5 + (r.x - .5)*.30 + ((id & 1) == 0 ? .25 : -.25))*DX;
     if (d < 1.2 || abs(x - uCx) > d*ratio + 2.2 || d > uBand) { gl_Position = GONE; return; }
     m = uMode == 0 ? ((col*47 + id*31 + int(r.w*5.)) % uM + uM) % uM : uM - 1 - int(r.y*r.y*float(uM)*.6);
     a = texelFetch(uMsg, ivec2(m, 0), 0); b = texelFetch(uMsg, ivec2(m, 1), 0);
@@ -181,11 +188,16 @@ void main(){
       vec3 v = normalize(vec3((x - uCx)/d, -uH/d, -1.));
       spec = pow(max(dot(reflect(v, nn), normalize(vec3(uSun, -1.))), 0.), 46.);
       b.xy *= 1. + lit*(.10 + smoothstep(16., 70., d)*.9);
+      if (uH > 0.) {                                             // what didn't match sinks, and the water clears around what did
+        vec2 at = vec2(uRes.x*.5 + uF*(P.x - uCx)/d, uHz - uF*(P.y - uH)/d);
+        float rest = uSift*(1. - lit), gone = uSift*(1. - smoothstep(.80, 1.12, length((at - uClear.xy)/uClear.zw)));
+        P.y -= rest*.22 + gone*.7; show = (1. - rest*.42)*(1. - gone); say = 1. - rest*.72;
+      }
     } else {
       float dune = sin(x*.21 + 1.)*.25 + sin(d*.33 + x*.08)*.20;
       float ya = (r.x - .5)*1.7, ti = .16 + r.y*.42;
       R = vec3(cos(ya), .05*(r.z - .5), sin(ya)); U = vec3(-sin(ya)*cos(ti), sin(ti), cos(ya)*cos(ti));
-      P = vec3(x, uFloor + dune + .05 + sin(ti)*b.y*.5, d); K = 1.;
+      P = vec3(x, uFloor + dune + .05 + sin(ti)*b.y*.5, d);
     }
   }
   vec2 halfSize = b.xy*.5; float pad = 1.5*d/uF + lit*.34;
@@ -194,11 +206,11 @@ void main(){
   gl_Position = vec4(2.*uF*(P.x - uCx)/uRes.x, P.z*(1. - 2.*uHz/uRes.y) + 2.*uF*(P.y - uH)/uRes.y, 0., P.z);
   if (P.z < .3) gl_Position = GONE;
   vL = l; vHalf = halfSize; vUV = mix(a.xy, a.zw, vec2(l.x, -l.y)/halfSize*.5 + .5);
-  vA = vec4(b.z, lit, light, spec); vB = vec3(d, K, float(m));
+  vA = vec4(b.z, lit, light, spec); vB = vec3(d, say, show);
 }`;
 
   const TILE_FS = COMMON + `
-uniform int uMode; uniform sampler2D uAtlas; uniform float uPx, uColumn;
+uniform int uMode; uniform sampler2D uAtlas; uniform float uPx;
 in vec2 vL, vUV; flat in vec2 vHalf; flat in vec4 vA; flat in vec3 vB; out vec4 o;
 void main(){
   vec2 px = vec2(gl_FragCoord.x, uRes.y*uPx - gl_FragCoord.y)/uPx;
@@ -217,30 +229,29 @@ void main(){
     vec3 paper = mix(CREAM, SKY, sent);
     paper = mix(paper*vec3(.44,.68,.80), paper, vA.z);
     paper = mix(paper*vec3(.50,.76,.86), paper, smoothstep(-vHalf.y, -vHalf.y + .17, vL.y));      // its foot is in the water
-    c = mix(paper, INK, ink*.88);
+    c = mix(paper, INK, ink*.80*vB.y);
     c = mix(c, mix(vec3(.180,.485,.640), vec3(.84,.93,.95), vA.z), (1. - exp(-d*.026))*.72);         // far off it is just sea
     c += vec3(1.,.84,.52)*vA.w*(.22 + .80*smoothstep(8., 50., d))*(1. - ink*.8);
     c = mix(c, vec3(.968,.915,.812), 1. - exp(-pow(d*.0125, 1.6)));
     c = mix(c, mix(GOLD, INK, ink*.92) + vec3(.04,.05,.03)*(1. - ink), lit*.95);
     al = max(body, lit*.80*exp(-max(sd, 0.)*7.5));
     if (body < .5) c = mix(c, vec3(1.,.80,.36), lit*(1. - body));
-    al *= 1. - smoothstep(88., 103., d);
+    al *= (1. - smoothstep(88., 103., d))*vB.z;
   } else if (uMode == 0) {                                       // the same bubbles from underneath
     vec3 w = water(side);
     c = mix(mix(vec3(.13,.34,.40), vec3(.30,.57,.62), vA.z), w, 1. - exp(-d*.050));
     al = body*.86*exp(-d*.045);
   } else {
-    float k = vB.y, day = uMode == 1 ? 0. : 1. - smoothstep(60., 620., side), fade = exp(-(d - 8.)*(uMode == 1 ? .085 : .050));
+    float day = uMode == 1 ? 0. : 1. - smoothstep(60., 620., side), fade = uMode == 1 ? exp(-(d - 8.)*.085) : vB.z;
     vec3 w = deep(1.), paper = mix(vec3(.93,.92,.85), vec3(.67,.82,.93), sent);
-    float still = uMode == 1 ? 1. : mix(.46, 1., smoothstep(uColumn*.86, uColumn*1.10, abs(px.x - uRes.x*.5)));
     vec2 t = px - uTorch.xy; float beam = exp(-dot(t,t)/(uTorch.z*uTorch.z))*uTorch.w;
     vec3 say = mix(paper, vec3(1.,.96,.84), beam);
     if (uMode == 1) {                                            // on the seabed they cover each other
       c = mix(w, paper, (.13 + beam*.30)*fade) + vec3(.13,.10,.03)*beam*fade;
       c = mix(c, say, ink*min(.42 + beam*.62, .95)*fade);
       al = body*exp(-max(d - 9., 0.)*.055);
-    } else {                                                     // hanging, they're thin: pale paper in the shallows, then only the writing
-      float sheet = (mix(.070, .46, day) + beam*.26)*still*fade, words = min((mix(.34, .66, day) + beam*.62)*still, .95)*fade;
+    } else {                                                     // hanging, they're thin: pale paper in the shallows, then mostly the writing
+      float sheet = (mix(.085, .42, day) + beam*.24)*fade, words = min(mix(.50, .72, day) + beam*.45, .95)*fade;
       c = mix(paper + vec3(.10,.07,0.)*beam, mix(say, vec3(.05,.21,.27), day), ink);
       al = body*mix(sheet, words, ink);
     }
@@ -349,10 +360,11 @@ void main(){
 
   /* ---------- state ---------- */
   const s = {
-    w: 1, h: 1, px: 1, q: 1, hz: 400, line: 800, total: 5000, column: 580, sun: 0,
+    w: 1, h: 1, px: 1, q: 1, hz: 400, line: 800, total: 5000, column: 580, edge: 12, sun: 0,
     t: 0, last: 0, flow: 0, rise: 0, ring: 0, from: [0, 9], start: 0,
     rip: new Float32Array(32), nextRip: 0,
     ptr: { x: 0, d: 9, z: 0, want: 0, px: -1, py: -1, seen: 0 }, torch: { x: 0, y: 0 }, cx: 0,
+    sift: 0, wantSift: 0, clear: [0, 0, 1, 1], zones: new Float32Array(ZONES * 3),
     lit: new Float32Array(chats.length), wantLit: new Float32Array(chats.length), litData: new Float32Array(chats.length * 4),
   };
   let back, tiles, dust, tex, vao, ready = false, dead = false;
@@ -398,13 +410,15 @@ void main(){
     const set = use(tiles, cy), u = tiles.at;
     const half = (s.w * 0.5) / f, cols = Math.ceil((2 * (FAR * half + 3)) / DX), rows = Math.floor((FAR - 1.5) / DZ);
     gl.uniform1i(u.uM, chats.length); gl.uniform2i(u.uGrid, cols, rows);
-    set("uFlow", s.flow); set("uRing", s.ring); set("uRise", s.rise); set("uFrom", ...s.from); set("uColumn", Math.min(s.column, s.w * 0.5) + 24);
-    const pass = (mode, count, band) => { gl.uniform1i(u.uMode, mode); gl.uniform1i(u.uCount, count); set("uBand", band); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); };
+    set("uFlow", s.flow); set("uRing", s.ring); set("uRise", s.rise); set("uFrom", ...s.from); set("uColumn", s.column + 28); set("uEdge", s.edge);
+    set("uSift", s.sift); set("uClear", s.clear[0], s.clear[1] - scrollY, s.clear[2], s.clear[3]); gl.uniform3fv(u.uZone, s.zones);
+    const pass = (mode, count, band) => { gl.uniform1i(u.uMode, mode); set("uBand", band); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, count); };
     if (line > -40 || cy > -9) pass(0, cols * rows, cy > 0 ? FAR : 46);
     if (line < s.h + 40) {
       const end = cam(s.line + s.total - s.h);
       if (cy - end < 9) { set("uFlow", 0); pass(1, cols * rows, 44); }
-      const n = Math.round(Math.min(620, Math.max(260, s.w * 0.42))); pass(2, n, 99);
+      const away = 12.5, gap = 176, lanes = 2 + Math.max(2, Math.round((s.column * 2) / 330));
+      set("uHang", away, (gap * away) / f); gl.uniform1i(u.uLanes, lanes); pass(2, (Math.ceil(s.h / gap) + 4) * lanes, 99);
       use(dust, cy); gl.drawArrays(gl.POINTS, 0, 200);
     }
   }
@@ -440,7 +454,8 @@ void main(){
     const tx = p.px < 0 ? s.w * (0.5 + 0.28 * Math.sin(s.t * 0.23)) : p.px, ty = p.px < 0 ? s.h * (0.5 + 0.22 * Math.sin(s.t * 0.31)) : p.py;
     s.torch.x += (tx - s.torch.x) * ease; s.torch.y += (ty - s.torch.y) * ease;
     if (!still) s.cx += ((p.px < 0 ? 0 : (p.px / s.w - 0.5) * 0.9) - s.cx) * (1 - Math.exp(-dt * 2));
-    let moved = false;
+    s.sift += (s.wantSift - s.sift) * (still ? 1 : 1 - Math.exp(-dt * 3.2));
+    let moved = Math.abs(s.wantSift - s.sift) > 0.002;
     for (let i = 0; i < s.lit.length; i++) {
       const d = s.wantLit[i] - s.lit[i]; if (Math.abs(d) < 0.002) continue;
       s.lit[i] += d * (still ? 1 : 1 - Math.exp(-dt * (d > 0 ? 9 : 5))); s.litData[i * 4] = s.lit[i]; moved = true;
@@ -470,7 +485,9 @@ void main(){
       const d = Math.min(50, (F() * cy) / (py - s.hz)); api.drop(((px - s.w / 2) * d) / F() + s.cx, d, amp); return true;
     },
     /** Light every bubble whose message matched, sweeping out from the search field. */
-    light(ids) { s.wantLit.fill(0); for (const i of ids) s.wantLit[i] = 1; if (ids.length) s.ring = 0; },
+    light(ids) { s.wantLit.fill(0); for (const i of ids) s.wantLit[i] = 1; s.wantSift = ids.length ? 1 : 0; if (ids.length) s.ring = 0; },
+    /** Where words are, as [top, bottom, half width] in page pixels. The sea keeps clear of them. */
+    keepClear(list) { s.zones.fill(0); list.slice(0, ZONES).forEach(([a, b, w], i) => s.zones.set([a - s.line, b - s.line, w], i * 3)); },
     /** Where a point on the water shows on screen. */
     project(x, d) { const f = F(), cy = cam(); return { x: s.w / 2 + (f * (x - s.cx)) / d, y: s.hz + (f * cy) / d, scale: f / d }; },
     start() { build(); size(); s.last = performance.now(); requestAnimationFrame(frame); },

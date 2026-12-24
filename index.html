@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="no-sea">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -20,22 +20,24 @@
 <link rel="preload" href="assets/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/site.css">
+<script>document.documentElement.classList.add("js")</script>
 <script defer src="assets/chats.js"></script>
 <script defer src="assets/sea.js"></script>
 <script defer src="assets/site.js"></script>
 </head>
-<body>
+<body id="top">
 <a class="skip" href="#main">Skip to content</a>
 <div class="depths" aria-hidden="true"></div>
 <canvas id="sea" aria-hidden="true"></canvas>
 
-<header class="top">
-  <a class="brand" href="./"><img src="assets/icon.png" alt="" width="34" height="34">Recall</a>
+<header class="bar" id="bar">
+  <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="34" height="34"><span>Recall</span></a>
+  <span class="when" aria-hidden="true"></span>
   <nav aria-label="Page">
     <a href="#pro">Pricing</a>
     <a href="#install">Installing</a>
-    <a href="https://github.com/kushals256/recall/releases">Releases</a>
   </nav>
+  <a class="btn" data-get="short" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download</a>
 </header>
 
 <main id="main">
@@ -44,100 +46,104 @@
     <h1 id="t-hero">Find anything anyone&nbsp;ever sent&nbsp;you.</h1>
     <p class="lede">Recall is a Mac app that searches your WhatsApp in milliseconds: passwords, codes, links, addresses, even the words inside photos and PDFs.</p>
     <div class="get">
-      <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
+      <a class="btn" data-get href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
       <span>Free. macOS 14 or later, Apple silicon</span>
     </div>
 
     <form class="find" id="find" role="search" aria-label="Search the sample chats on this page">
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-      <input id="q" type="text" placeholder="Search this sea" aria-label="Search the sample chats" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <input id="q" type="text" placeholder="Search these sample chats" aria-label="Search the sample chats" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
       <output id="count" for="q"></output>
-      <p class="tries" id="tries"><span>Sample chats. Try</span>
+      <p class="tries" id="tries"><span>Try</span>
         <button type="button">goa flight</button>
         <button type="button">bank otp</button>
-        <button type="button">lemon cake</button>
         <button type="button">weding</button>
+        <button type="button">lemon cake</button>
       </p>
     </form>
     <div class="caught" id="caught" aria-live="polite"></div>
   </section>
 
-  <section class="window" aria-labelledby="t-window">
-    <div class="wrap">
-      <h2 id="t-window">Type what you remember. Recall finds the rest.</h2>
-    </div>
-    <div class="pane" id="pane">
-      <img src="assets/app-search.webp" width="2200" height="1320" alt="Recall searching sample chats for “wifi password”. The password sits on top, masked and ready to copy. Below it are three messages and a photo of a router whose sticker matched, with the conversation on the right.">
-    </div>
-    <div class="wrap notes">
-      <div>
-        <h3>The answer first</h3>
-        <p>Look for a number, a code or an amount and it sits on top, ready to copy.</p>
+  <section class="tour" id="search" data-stop="Search" aria-labelledby="t-search">
+    <div class="stage">
+      <h2 id="t-search">Type what you remember. Recall finds the rest.</h2>
+      <div class="frame" id="frame">
+        <div class="in">
+          <img src="assets/app-search.webp" width="2200" height="1320" alt="Recall searching sample chats for “wifi password”. The password sits on top, masked and ready to copy. Below it are three messages and a photo of a router whose sticker matched, with the conversation on the right.">
+          <i class="spot" aria-hidden="true"></i>
+        </div>
       </div>
-      <div>
-        <h3>Spelled how it sounds</h3>
-        <p>“Pasword”, “wify” and “pwd” find the same messages as “wifi password”.</p>
-      </div>
-      <div>
-        <h3>Back to the moment</h3>
-        <p>Every result opens in its conversation, with what was said before and after.</p>
-      </div>
+      <ol class="points" id="points">
+        <li>
+          <h3><button type="button">The answer first</button></h3>
+          <p>Look for a number, a code or an amount and it sits on top, ready to copy.</p>
+        </li>
+        <li>
+          <h3><button type="button">Spelled how it sounds</button></h3>
+          <p>“Pasword”, “wify” and “pwd” find the same messages as “wifi password”.</p>
+        </li>
+        <li>
+          <h3><button type="button">Back to the moment</button></h3>
+          <p>Every result opens in its conversation, with what was said before and after.</p>
+        </li>
+      </ol>
     </div>
   </section>
 
-  <section class="quick" aria-labelledby="t-quick">
-    <div class="wrap split">
+  <section class="stop" id="quick" data-stop="Quick search" aria-labelledby="t-quick">
+    <div class="split" data-words>
       <div class="say">
-        <h2 id="t-quick">Two keys, from&nbsp;any&nbsp;app.</h2>
-        <p>Press <kbd>⌥</kbd> <kbd>Space</kbd> wherever you are, type a few letters and hit <kbd>return</kbd>. It’s copied, and you’re back to what you were doing.</p>
+        <h2 id="t-quick">Two keys, from any&nbsp;app.</h2>
+        <p>Press option and space wherever you are, type a few letters and hit return. It’s copied, and you’re back to what you were doing.</p>
+        <button type="button" class="keys" id="keys" aria-haspopup="dialog"><kbd>⌥</kbd><kbd>space</kbd><span class="tap">Press them now. It&nbsp;works here too.</span></button>
       </div>
       <img src="assets/app-quick.webp" width="1560" height="1230" loading="lazy" alt="Recall’s quick search panel floating on its own, with a password found and ready to copy.">
     </div>
   </section>
 
-  <section class="photo" aria-labelledby="t-photo">
-    <div class="wrap split">
+  <section class="stop" id="photos" data-stop="Photos" aria-labelledby="t-photos">
+    <div class="split flip" data-words>
+      <div class="say">
+        <h2 id="t-photos">It reads the photos&nbsp;too.</h2>
+        <p>The password was on a sticker, in a photo someone sent. Recall reads the words inside photos, screenshots and PDFs right on your Mac, so you can search them like any other message.</p>
+      </div>
       <figure class="print" id="print">
-        <div class="shot" role="img" aria-label="A photo of a router's sticker. Recall has marked the words WiFi, Password and Monsoon@2417 on it.">
+        <div class="shot" role="img" aria-label="A photo of a router’s sticker. Recall has marked the words WiFi, password and Monsoon@2417 on it.">
           <div class="router" aria-hidden="true"><i></i><i></i><i></i></div>
           <div class="sticker" aria-hidden="true">
             <b>Wireless router AX1800</b>
             <span>Network name <em>Sharma_5G</em></span>
             <span><mark data-at=".34">WiFi</mark> security <em>WPA2-PSK</em></span>
-            <span>Key (<mark data-at=".52">password</mark>) <em><mark data-at=".58">Monsoon@2417</mark></em></span>
+            <span>Key (<mark data-at=".48">password</mark>) <em><mark data-at=".54">Monsoon@2417</mark></em></span>
             <u></u>
           </div>
           <div class="beam" aria-hidden="true"></div>
         </div>
         <figcaption>From Priya, 12 December</figcaption>
       </figure>
-      <div class="say">
-        <h2 id="t-photo">It reads the photos too.</h2>
-        <p>The password was on a sticker, in a photo someone sent. Recall reads the words inside photos, screenshots and PDFs right on your Mac, so you can search them like any other message.</p>
-      </div>
     </div>
   </section>
 
-  <section class="vault" aria-labelledby="t-vault">
-    <div class="wrap">
+  <section class="stop" id="vault" data-stop="The Vault" aria-labelledby="t-vault">
+    <div class="in" data-words>
       <h2 id="t-vault">The useful bits, already fished&nbsp;out.</h2>
-      <p class="sub">The Vault gathers what people sent you and you’ll need again, with who sent it and when. One-time codes clear themselves after 15 minutes.</p>
+      <p class="sub">The Vault gathers what people sent you and you’ll need again, with who sent it and when. One-time codes clear themselves after 15&nbsp;minutes.</p>
       <ul class="things" id="things">
-        <li style="--r:-7deg"><span class="chit"><img src="assets/key.webp" alt="" width="160" height="160" loading="lazy"></span><b>Monsoon@2417</b><span>Wi-Fi password, from Priya</span></li>
-        <li style="--r:5deg"><span class="chit"><img src="assets/bubble.webp" alt="" width="160" height="160" loading="lazy"></span><b>482 913</b><span>Your bank, a minute ago</span></li>
-        <li style="--r:-3deg"><span class="chit"><img src="assets/phone.webp" alt="" width="160" height="160" loading="lazy"></span><b>98765 43210</b><span>The plumber, from Mom</span></li>
-        <li style="--r:8deg"><span class="chit"><img src="assets/money.webp" alt="" width="160" height="160" loading="lazy"></span><b>₹2,400</b><span>You owe Arjun, by Sunday</span></li>
-        <li style="--r:4deg"><span class="chit"><img src="assets/link.webp" alt="" width="160" height="160" loading="lazy"></span><b>docs.example/shifts</b><span>Shifts sheet, from Neha</span></li>
-        <li style="--r:-6deg"><span class="chit"><img src="assets/envelope.webp" alt="" width="160" height="160" loading="lazy"></span><b>it-help@office.example</b><span>For the guest Wi-Fi, from Neha</span></li>
+        <li><span class="chit"><img src="assets/key.webp" alt="" width="160" height="160" loading="lazy"></span><b>Monsoon@2417</b><span>Wi-Fi password<br>from Priya</span></li>
+        <li><span class="chit"><img src="assets/bubble.webp" alt="" width="160" height="160" loading="lazy"></span><b>482 913</b><span>Your bank<br>a minute ago</span></li>
+        <li><span class="chit"><img src="assets/phone.webp" alt="" width="160" height="160" loading="lazy"></span><b>98765 43210</b><span>The plumber<br>from Mom</span></li>
+        <li><span class="chit"><img src="assets/money.webp" alt="" width="160" height="160" loading="lazy"></span><b>₹2,400</b><span>You owe Arjun<br>by Sunday</span></li>
+        <li><span class="chit"><img src="assets/house.webp" alt="" width="160" height="160" loading="lazy"></span><b>12 Lake Road</b><span>Home address<br>from Meera</span></li>
+        <li><span class="chit"><img src="assets/link.webp" alt="" width="160" height="160" loading="lazy"></span><b>docs.example</b><span>Shifts sheet<br>from Neha</span></li>
       </ul>
     </div>
   </section>
 
-  <section class="ask" id="ask" aria-labelledby="t-ask">
-    <div class="wrap">
+  <section class="stop" id="ask" data-stop="Ask" aria-labelledby="t-ask">
+    <div class="in ask" data-words>
       <h2 id="t-ask">Or just ask.</h2>
       <p class="q">When is Ananya’s wedding, and where?</p>
-      <p class="a" id="answer">Saturday 9 January, in Udaipur.<button type="button" aria-label="Show message 1" data-src="s1">1</button> The music night is the evening before at 7 pm, and the dress code is pastel.<button type="button" aria-label="Show message 2" data-src="s2">2</button></p>
+      <p class="a" id="answer">Saturday 9 January, in <span class="w tie">Udaipur.<button type="button" aria-label="Show message 1" data-src="s1">1</button></span> The music night is the evening before at 7 pm, and the dress code is <span class="w tie">pastel.<button type="button" aria-label="Show message 2" data-src="s2">2</button></span></p>
       <div class="sources">
         <div class="bub" id="s1"><small>Ananya Iyer in Wedding gang, 4 December</small>Save the date! Saturday 9 January, Udaipur. Invite attached</div>
         <div class="bub" id="s2"><small>Rahul Mehta in Wedding gang, 11 December</small>Music night is Friday the 8th, 7 pm. Dress code is pastel</div>
@@ -146,83 +152,118 @@
     </div>
   </section>
 
-  <section class="alone" aria-labelledby="t-alone">
-    <div class="wrap">
-      <h2 id="t-alone">Down here, it’s only you.</h2>
+  <section class="stop alone" id="private" data-stop="Privacy" aria-labelledby="t-private">
+    <div class="in" data-words="all">
+      <h2 id="t-private">Down here, it’s only&nbsp;you.</h2>
       <dl>
-        <div><dt>It only reads.</dt><dd>Recall never changes WhatsApp’s files and never sends a message.</dd></div>
-        <div><dt>An index, not a copy.</dt><dd>Your messages stay where they are. Recall keeps the map to them.</dd></div>
-        <div><dt>Nowhere to phone home to.</dt><dd>No account, no analytics, no Recall server.</dd></div>
-        <div><dt>Hide any chat.</dt><dd>A hidden chat leaves the index and is never read again.</dd></div>
+        <div><dt>It only reads</dt><dd>Recall never changes WhatsApp’s files and never sends a message.</dd></div>
+        <div><dt>An index, not a copy</dt><dd>Your messages stay where they are. Recall keeps the map to them.</dd></div>
+        <div><dt>Nowhere to phone home to</dt><dd>No account, no analytics, no Recall server.</dd></div>
+        <div><dt>Hide any chat</dt><dd>A hidden chat leaves the index and is never read again.</dd></div>
       </dl>
     </div>
   </section>
 
-  <section class="pricing" id="pro" aria-labelledby="t-pricing">
-    <div class="wrap">
-      <h2 id="t-pricing">Free goes 30 days deep. Pro goes all the way down.</h2>
+  <section class="stop" id="pro" data-stop="Pricing" aria-labelledby="t-pro">
+    <div class="in" data-words>
+      <h2 id="t-pro">Free goes 30 days deep. Pro goes all the way&nbsp;down.</h2>
       <div class="plans">
-        <figure class="scale" aria-label="Drawn to scale for chats that go back to March 2019: Free covers a thin line at the top, Pro covers the whole column.">
-          <div class="column" aria-hidden="true"><i></i><ol><li>2026</li><li>2025</li><li>2024</li><li>2023</li><li>2022</li><li>2021</li><li>2020</li><li>2019</li></ol></div>
-          <figcaption>Drawn to scale. The bright line is 30&nbsp;days.</figcaption>
-        </figure>
-        <div class="plan">
+        <div class="plan free">
           <h3>Free</h3>
           <p class="price">₹0</p>
+          <p class="per">for as long as you like</p>
           <ul>
             <li>Your last 30 days of chats</li>
             <li>Search, the Vault and Ask</li>
             <li>10 questions a day</li>
           </ul>
-          <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
+          <a class="btn" data-get href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
         </div>
+        <figure class="scale" aria-label="Drawn to scale for chats that go back to March 2019: Free covers a thin line at the top, Pro covers the whole column.">
+          <div class="column" aria-hidden="true"><i></i><ol><li>2026</li><li>2025</li><li>2024</li><li>2023</li><li>2022</li><li>2021</li><li>2020</li><li>2019</li></ol></div>
+          <figcaption>Drawn to scale</figcaption>
+        </figure>
         <div class="plan">
           <h3>Pro</h3>
-          <p class="price">₹1,499 <small>once, no subscription</small></p>
+          <p class="price">₹1,499</p>
+          <p class="per">once, no subscription</p>
           <ul>
             <li>Every year of chats you’ve kept</li>
             <li>Unlimited questions</li>
             <li>New messages appear as they arrive</li>
             <li>Works inside AI apps like Claude Desktop</li>
           </ul>
-          <p class="fine">Pro isn’t on sale yet. Free works today, for your last 30 days.</p>
+          <p class="fine">Pro isn’t on sale yet. Start with Free today.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="install" id="install" aria-labelledby="t-install">
-    <div class="wrap">
-      <h2 id="t-install">Installing takes three&nbsp;steps.</h2>
-      <ol>
-        <li><h3>Drag Recall to Applications</h3><p>Open the file you downloaded, drag Recall across, then open it from Applications.</p></li>
-        <li><h3>Tell macOS it’s fine</h3><p>Recall isn’t notarised by Apple yet, so macOS stops it the first time. Go to System Settings, Privacy &amp; Security, scroll down and click <b>Open Anyway</b>.</p></li>
-        <li><h3>Let it read WhatsApp</h3><p>Turn on Full Disk Access for Recall. It needs this to read WhatsApp’s files, and the app shows you where to find it.</p></li>
+  <section class="stop" id="install" data-stop="Installing" aria-labelledby="t-install">
+    <div class="in" data-words>
+      <h2 id="t-install">Three steps and you’re&nbsp;in.</h2>
+      <ol class="steps" id="steps">
+        <li>
+          <div class="pic drag" aria-hidden="true">
+            <img src="assets/icon.png" alt="" width="66" height="66">
+            <svg class="arrow" viewBox="0 0 64 20"><path d="M2 10h56m-8-8 9 8-9 8"/></svg>
+            <svg class="folder" viewBox="0 0 84 68"><path d="M4 12a7 7 0 0 1 7-7h18l8 8h36a7 7 0 0 1 7 7v36a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7z" fill="#5da7dc"/><path d="M4 24h76v32a7 7 0 0 1-7 7H11a7 7 0 0 1-7-7z" fill="#8cc7ee"/><path d="m33 54 11-21m-2.5-4.500L56 54M31 47h27" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round"/></svg>
+          </div>
+          <h3>Drag it to Applications</h3>
+          <p>Open the file you downloaded, drag Recall across, then open it from Applications.</p>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="row">“Recall” was blocked to protect your Mac.<b>Open Anyway</b></div>
+          </div>
+          <h3>Tell macOS it’s fine</h3>
+          <p>Apple hasn’t checked Recall yet, so macOS stops it the first time. Click Done, not Move to Trash. Then in System Settings, Privacy &amp; Security, scroll down to <b>Open Anyway</b>.</p>
+        </li>
+        <li>
+          <div class="pic" aria-hidden="true">
+            <div class="row app"><img src="assets/icon.png" alt="" width="34" height="34">Recall<i></i></div>
+          </div>
+          <h3>Let it read WhatsApp</h3>
+          <p>Turn on Full Disk Access for Recall. It needs this to read WhatsApp’s files, and the app takes you to the switch.</p>
+        </li>
       </ol>
+      <p class="fine">Rather look around first? Recall opens with sample chats too, no permission needed.</p>
     </div>
   </section>
 
-  <section class="floor" aria-labelledby="t-floor">
-    <div class="wrap">
-      <h2 id="t-floor">It never went anywhere.</h2>
+  <section class="floor" id="first" data-stop="The first message" aria-labelledby="t-first">
+    <div class="in" data-words>
+      <h2 id="t-first">It never went anywhere.</h2>
       <p class="sub">You just couldn’t find it.</p>
-      <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
-      <div class="first">
-        <span>14 March 2019</span>
-        <div class="bub">Hi, it’s Arjun from the trek. Save my number</div>
-      </div>
+      <a class="btn" data-get href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
+    </div>
+    <div class="first">
+      <span>14 March 2019</span>
+      <div class="bub">Hi, it’s Arjun from the trek. Save my number</div>
     </div>
     <footer>
-      <span>Recall is independent, and not connected to WhatsApp or Meta. All chats on this page are made up.</span>
-      <a href="https://github.com/kushals256/recall/releases">Releases</a>
+      <p>Recall is independent, and not connected to WhatsApp or Meta. All chats on this page are made up.</p>
+      <p><a href="https://github.com/kushals256/recall/releases">Releases</a><a href="#top">Back to the surface</a></p>
     </footer>
   </section>
 </main>
 
-<div class="dock" id="dock">
-  <img src="assets/icon.png" alt="" width="34" height="34">
-  <span class="when" id="when" aria-hidden="true">December 2026</span>
-  <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download</a>
-</div>
+<dialog class="palette" id="palette" aria-label="Quick search, on sample chats">
+  <div class="field">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+    <input id="pq" type="text" placeholder="Search these sample chats" role="combobox" aria-expanded="true" aria-controls="phits" aria-label="Search the sample chats" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+  </div>
+  <p class="lately" id="plabel"></p>
+  <ul id="phits" role="listbox" aria-label="Results"></ul>
+  <p class="hints"><span><kbd>return</kbd> copy</span><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>esc</kbd> close</span></p>
+</dialog>
+
+<dialog class="sheet" id="sheet" aria-labelledby="t-sheet">
+  <button type="button" class="shut" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  <h2 id="t-sheet">Recall is on its way.</h2>
+  <p class="sub">Three steps once it’s here. The second one surprises people.</p>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
 </body>
 </html>
