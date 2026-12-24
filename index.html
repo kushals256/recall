@@ -2,255 +2,227 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Recall · Find anything anyone ever sent you</title>
-<meta name="description" content="Recall is a Mac app that finds anything anyone ever sent you on WhatsApp, in milliseconds, in any spelling. Everything stays on your Mac.">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#161605">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Recall: find anything anyone ever sent you</title>
+<meta name="description" content="Recall is a Mac app that searches your WhatsApp in milliseconds: passwords, codes, links, addresses, even the words inside photos and PDFs. Search runs entirely on your Mac.">
+<meta name="theme-color" content="#a9cfe6">
 <link rel="icon" type="image/png" href="assets/icon.png">
-<meta property="og:title" content="Recall · Find anything anyone ever sent you">
-<meta property="og:description" content="A Mac app that finds anything anyone ever sent you on WhatsApp. Everything stays on your Mac.">
-<meta property="og:image" content="https://kushals256.github.io/recall/assets/search.png">
-<style>
-@font-face{font-family:"Fraunces";src:url("assets/fraunces-latin-full-normal.woff2") format("woff2");font-weight:100 900;font-style:normal;font-display:swap}
-@font-face{font-family:"Instrument Sans";src:url("assets/instrument-sans-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-style:normal;font-display:swap}
-:root{
-  --bg:#161605;--pane:#1C1E10;--pane-2:#23251A;--line:rgba(236,235,227,.10);--line-2:rgba(236,235,227,.18);
-  --ink:#ECEBE3;--ink-2:rgba(236,235,227,.72);--ink-3:rgba(236,235,227,.52);
-  --sky:#AAD1EE;--ok:#9CC98F;
-  --serif:"Fraunces",ui-serif,Georgia,serif;--sans:"Instrument Sans",ui-sans-serif,system-ui,-apple-system,sans-serif;
-  --wrap:1120px;
-}
-*{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;scroll-behavior:smooth}
-@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
-img{max-width:100%;height:auto;display:block}
-a{color:var(--sky);text-decoration-thickness:1px;text-underline-offset:3px}
-a:hover{color:#C6E1F4}
-:focus-visible{outline:2px solid var(--sky);outline-offset:3px;border-radius:6px}
-.wrap{max-width:var(--wrap);margin:0 auto;padding:0 28px}
-.serif{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 96;letter-spacing:-.01em}
-h1,h2,h3{margin:0;font-weight:300}
-h2{font-family:var(--serif);font-variation-settings:"SOFT" 100,"opsz" 72;font-size:clamp(30px,4vw,44px);line-height:1.12;letter-spacing:-.01em}
-h3{font-family:var(--sans);font-weight:600;font-size:19px;line-height:1.35}
-p{margin:0}
-.muted{color:var(--ink-2)}
-.small{font-size:14px;color:var(--ink-3)}
-.skip{position:absolute;left:-999px;top:8px;background:var(--sky);color:var(--bg);padding:8px 14px;border-radius:8px;z-index:9}
-.skip:focus{left:12px}
-
-/* top bar */
-.top{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:600;font-size:17px}
-.brand img{width:28px;height:28px;border-radius:7px}
-.top nav{display:flex;gap:24px;font-size:15px}
-.top nav a{color:var(--ink-2);text-decoration:none}
-.top nav a:hover{color:var(--ink)}
-
-/* hero */
-.hero{text-align:center;padding:64px 0 36px}
-.hero .icon{width:112px;height:112px;margin:0 auto 30px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.45))}
-.hero h1{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 144;font-size:clamp(40px,6.6vw,80px);line-height:1.04;letter-spacing:-.02em;max-width:14ch;margin:0 auto}
-.hero .lede{max-width:34em;margin:24px auto 0;font-size:clamp(17px,1.6vw,20px);color:var(--ink-2)}
-.cta{margin-top:34px;display:flex;flex-direction:column;align-items:center;gap:14px}
-.btn{display:inline-flex;align-items:center;gap:10px;background:var(--sky);color:#10140A;font-weight:600;font-size:17px;text-decoration:none;padding:14px 26px;border-radius:999px;transition:background .15s ease,transform .15s ease}
-.btn:hover{background:#C2DEF3;color:#10140A}
-.btn:active{transform:translateY(1px)}
-.btn svg{width:18px;height:18px}
-.shot{margin:56px auto 0;max-width:1240px;padding:0 20px}
-.shot img{width:100%;border-radius:14px;border:1px solid var(--line-2);box-shadow:0 40px 120px rgba(0,0,0,.55),0 8px 24px rgba(0,0,0,.35)}
-
-/* points */
-.points{padding:120px 0 40px}
-.points .intro{margin-bottom:56px}
-.intro .line{display:block}
-.row{display:grid;grid-template-columns:120px 1fr;gap:28px;align-items:start;padding:34px 0;border-top:1px solid var(--line)}
-.row:last-child{border-bottom:1px solid var(--line)}
-.row img{width:104px;height:104px;object-fit:contain}
-.row img{grid-row:1 / span 2}
-.row h3,.row p{grid-column:2}
-.row p{margin-top:8px;max-width:40em;color:var(--ink-2)}
-@media (min-width:860px){
-  .row{grid-template-columns:140px 300px 1fr;gap:36px;align-items:center}
-  .row img{grid-row:auto}
-  .row p{margin-top:0;grid-column:3}
-}
-
-/* vault */
-.vault{padding:110px 0 30px;text-align:center}
-.vault h2{max-width:22ch;margin:0 auto}
-.vault p.muted{max-width:36em;margin:18px auto 0}
-
-/* pricing */
-.pricing{padding:120px 0 40px;scroll-margin-top:24px}
-.pricing .head{max-width:34ch;margin-bottom:44px}
-.plans{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--line-2);border-radius:18px;overflow:hidden;background:var(--pane)}
-.plan{padding:36px 36px 38px}
-.plan + .plan{border-left:1px solid var(--line-2);background:var(--pane-2)}
-.plan .name{font-weight:600;font-size:15px;color:var(--ink-2)}
-.price{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 96;font-size:52px;line-height:1.05;margin:10px 0 4px;letter-spacing:-.015em}
-.price small{font-family:var(--sans);font-size:16px;color:var(--ink-3);font-weight:400;letter-spacing:0;margin-left:6px}
-.plan ul{list-style:none;margin:22px 0 0;padding:0}
-.plan li{position:relative;padding:9px 0 9px 28px;border-top:1px solid var(--line);color:var(--ink)}
-.plan li::before{content:"";position:absolute;left:2px;top:17px;width:12px;height:7px;border-left:2px solid var(--ok);border-bottom:2px solid var(--ok);transform:rotate(-45deg)}
-.plan .note{margin-top:24px;padding:14px 16px;border-radius:12px;background:rgba(170,209,238,.08);border:1px solid rgba(170,209,238,.22);color:var(--ink-2);font-size:15px}
-
-/* install */
-.install{padding:120px 0 60px}
-.install .head{max-width:34ch;margin-bottom:40px}
-.steps{list-style:none;margin:0;padding:0;counter-reset:s;display:grid;gap:0}
-.steps li{counter-increment:s;display:grid;grid-template-columns:56px 1fr;gap:20px;padding:26px 0;border-top:1px solid var(--line)}
-.steps li:last-child{border-bottom:1px solid var(--line)}
-.steps li::before{content:counter(s);font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 72;font-size:40px;line-height:1;color:var(--sky)}
-.steps p{margin-top:6px;color:var(--ink-2);max-width:42em}
-.steps b{color:var(--ink);font-weight:600}
-.after{margin-top:26px}
-
-/* footer */
-footer{padding:80px 0 60px;margin-top:60px;border-top:1px solid var(--line)}
-footer .wrap{display:flex;justify-content:space-between;align-items:center;gap:20px;flex-wrap:wrap}
-footer .brand{font-weight:500}
-footer .brand span{color:var(--ink-2)}
-
-@media (max-width:720px){
-  body{font-size:16px}
-  .wrap{padding:0 20px}
-  .top nav{gap:16px}
-  .top nav .hide-sm{display:none}
-  .hero{padding:40px 0 20px}
-  .hero .icon{width:88px;height:88px;margin-bottom:24px}
-  .shot{margin-top:40px;padding:0 12px}
-  .shot img{border-radius:10px}
-  .points,.pricing,.install{padding-top:84px}
-  .vault{padding-top:84px}
-  .row{grid-template-columns:72px 1fr;gap:18px;padding:26px 0}
-  .row img{width:72px;height:72px}
-  .plans{grid-template-columns:1fr}
-  .plan{padding:28px 24px}
-  .plan + .plan{border-left:0;border-top:1px solid var(--line-2)}
-  .price{font-size:44px}
-  .steps li{grid-template-columns:40px 1fr;gap:14px}
-  .steps li::before{font-size:32px}
-}
-</style>
+<link rel="canonical" href="https://kushals256.github.io/recall/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://kushals256.github.io/recall/">
+<meta property="og:title" content="Find anything anyone ever sent you.">
+<meta property="og:description" content="Recall is a Mac app that searches your WhatsApp in milliseconds. Search runs entirely on your Mac.">
+<meta property="og:image" content="https://kushals256.github.io/recall/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A sea made of thousands of chat bubbles at sunrise, under the words: Find anything anyone ever sent you.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="assets/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/site.css">
+<script defer src="assets/chats.js"></script>
+<script defer src="assets/sea.js"></script>
+<script defer src="assets/site.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<div class="wrap">
-  <header class="top">
-    <a class="brand" href="./" aria-label="Recall home"><img src="assets/icon.png" alt="" width="28" height="28">Recall</a>
-    <nav aria-label="Page">
-      <a href="#pro">Pricing</a>
-      <a href="#install" class="hide-sm">Install help</a>
-      <a href="https://github.com/kushals256/recall/releases">Releases</a>
-    </nav>
-  </header>
-</div>
+<div class="depths" aria-hidden="true"></div>
+<canvas id="sea" aria-hidden="true"></canvas>
+
+<header class="top">
+  <a class="brand" href="./"><img src="assets/icon.png" alt="" width="34" height="34">Recall</a>
+  <nav aria-label="Page">
+    <a href="#pro">Pricing</a>
+    <a href="#install">Installing</a>
+    <a href="https://github.com/kushals256/recall/releases">Releases</a>
+  </nav>
+</header>
 
 <main id="main">
-  <section class="hero" aria-labelledby="hero-title">
-    <div class="wrap">
-      <img class="icon" src="assets/icon.png" alt="Recall app icon" width="112" height="112">
-      <h1 id="hero-title">Find anything anyone ever sent you.</h1>
-      <p class="lede">Recall is a Mac app that finds anything in your WhatsApp in milliseconds: passwords, OTPs, links, amounts, addresses, even the words inside photos and PDFs. It never leaves your Mac.</p>
-      <div class="cta">
-        <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">
-          <svg viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          Download for Mac
-        </a>
-        <p class="small">Free · macOS 14 or later · Apple silicon</p>
-      </div>
+
+  <section class="hero" id="hero" aria-labelledby="t-hero">
+    <h1 id="t-hero">Find anything anyone&nbsp;ever sent&nbsp;you.</h1>
+    <p class="lede">Recall is a Mac app that searches your WhatsApp in milliseconds: passwords, codes, links, addresses, even the words inside photos and PDFs.</p>
+    <div class="get">
+      <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
+      <span>Free. macOS 14 or later, Apple silicon</span>
     </div>
-    <div class="shot">
-      <img src="assets/search.png" alt="Recall's search window: a search for a Wi-Fi password shows the answer on top, with the matching messages from different chats below." width="1600" height="960">
+
+    <form class="find" id="find" role="search" aria-label="Search the sample chats on this page">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
+      <input id="q" type="text" placeholder="Search this sea" aria-label="Search the sample chats" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+      <output id="count" for="q"></output>
+      <p class="tries" id="tries"><span>Sample chats. Try</span>
+        <button type="button">goa flight</button>
+        <button type="button">bank otp</button>
+        <button type="button">lemon cake</button>
+        <button type="button">weding</button>
+      </p>
+    </form>
+    <div class="caught" id="caught" aria-live="polite"></div>
+  </section>
+
+  <section class="window" aria-labelledby="t-window">
+    <div class="wrap">
+      <h2 id="t-window">Type what you remember. Recall finds the rest.</h2>
+    </div>
+    <div class="pane" id="pane">
+      <img src="assets/app-search.webp" width="2200" height="1320" alt="Recall searching sample chats for “wifi password”. The password sits on top, masked and ready to copy. Below it are three messages and a photo of a router whose sticker matched, with the conversation on the right.">
+    </div>
+    <div class="wrap notes">
+      <div>
+        <h3>The answer first</h3>
+        <p>Look for a number, a code or an amount and it sits on top, ready to copy.</p>
+      </div>
+      <div>
+        <h3>Spelled how it sounds</h3>
+        <p>“Pasword”, “wify” and “pwd” find the same messages as “wifi password”.</p>
+      </div>
+      <div>
+        <h3>Back to the moment</h3>
+        <p>Every result opens in its conversation, with what was said before and after.</p>
+      </div>
     </div>
   </section>
 
-  <section class="points" aria-labelledby="points-title">
-    <div class="wrap">
-      <h2 id="points-title" class="intro">Type what you remember. <span class="line">Recall finds the rest.</span></h2>
-      <div class="row">
-        <img src="assets/key.png" alt="" width="104" height="104">
-        <h3>The thing itself, not just the chat</h3>
-        <p>Search for a password, an OTP, a link or an amount and Recall puts the answer on top, ready to copy. The message it came from is one click away.</p>
+  <section class="quick" aria-labelledby="t-quick">
+    <div class="wrap split">
+      <div class="say">
+        <h2 id="t-quick">Two keys, from&nbsp;any&nbsp;app.</h2>
+        <p>Press <kbd>⌥</kbd> <kbd>Space</kbd> wherever you are, type a few letters and hit <kbd>return</kbd>. It’s copied, and you’re back to what you were doing.</p>
       </div>
-      <div class="row">
-        <img src="assets/photo.png" alt="" width="104" height="104">
-        <h3>Any spelling, even inside photos and PDFs</h3>
-        <p>Typos, short forms and mixed languages all match. Recall also reads the words in photos, screenshots and documents people sent you.</p>
-      </div>
-      <div class="row">
-        <img src="assets/phone.png" alt="" width="104" height="104">
-        <h3>Private by design</h3>
-        <p>Recall reads WhatsApp's data read-only and keeps an index, not a copy. No account, no servers, no analytics. Ask questions with an AI you choose, running on your Mac or with your own key.</p>
+      <img src="assets/app-quick.webp" width="1560" height="1230" loading="lazy" alt="Recall’s quick search panel floating on its own, with a password found and ready to copy.">
+    </div>
+  </section>
+
+  <section class="photo" aria-labelledby="t-photo">
+    <div class="wrap split">
+      <figure class="print" id="print">
+        <div class="shot" role="img" aria-label="A photo of a router's sticker. Recall has marked the words WiFi, Password and Monsoon@2417 on it.">
+          <div class="router" aria-hidden="true"><i></i><i></i><i></i></div>
+          <div class="sticker" aria-hidden="true">
+            <b>Wireless router AX1800</b>
+            <span>Network name <em>Sharma_5G</em></span>
+            <span><mark data-at=".34">WiFi</mark> security <em>WPA2-PSK</em></span>
+            <span>Key (<mark data-at=".52">password</mark>) <em><mark data-at=".58">Monsoon@2417</mark></em></span>
+            <u></u>
+          </div>
+          <div class="beam" aria-hidden="true"></div>
+        </div>
+        <figcaption>From Priya, 12 December</figcaption>
+      </figure>
+      <div class="say">
+        <h2 id="t-photo">It reads the photos too.</h2>
+        <p>The password was on a sticker, in a photo someone sent. Recall reads the words inside photos, screenshots and PDFs right on your Mac, so you can search them like any other message.</p>
       </div>
     </div>
   </section>
 
-  <section class="vault" aria-labelledby="vault-title">
+  <section class="vault" aria-labelledby="t-vault">
     <div class="wrap">
-      <h2 id="vault-title">Every password and code, gathered in one place.</h2>
-      <p class="muted">The Vault collects the passwords, one-time codes and account details people sent you, so you never scroll for them again.</p>
-    </div>
-    <div class="shot">
-      <img src="assets/vault.png" alt="Recall's Vault: one-time codes, phone numbers, amounts, passwords and links found in chats, each with who sent it and when." width="1600" height="960" loading="lazy">
+      <h2 id="t-vault">The useful bits, already fished&nbsp;out.</h2>
+      <p class="sub">The Vault gathers what people sent you and you’ll need again, with who sent it and when. One-time codes clear themselves after 15 minutes.</p>
+      <ul class="things" id="things">
+        <li style="--r:-7deg"><span class="chit"><img src="assets/key.webp" alt="" width="160" height="160" loading="lazy"></span><b>Monsoon@2417</b><span>Wi-Fi password, from Priya</span></li>
+        <li style="--r:5deg"><span class="chit"><img src="assets/bubble.webp" alt="" width="160" height="160" loading="lazy"></span><b>482 913</b><span>Your bank, a minute ago</span></li>
+        <li style="--r:-3deg"><span class="chit"><img src="assets/phone.webp" alt="" width="160" height="160" loading="lazy"></span><b>98765 43210</b><span>The plumber, from Mom</span></li>
+        <li style="--r:8deg"><span class="chit"><img src="assets/money.webp" alt="" width="160" height="160" loading="lazy"></span><b>₹2,400</b><span>You owe Arjun, by Sunday</span></li>
+        <li style="--r:4deg"><span class="chit"><img src="assets/link.webp" alt="" width="160" height="160" loading="lazy"></span><b>docs.example/shifts</b><span>Shifts sheet, from Neha</span></li>
+        <li style="--r:-6deg"><span class="chit"><img src="assets/envelope.webp" alt="" width="160" height="160" loading="lazy"></span><b>it-help@office.example</b><span>For the guest Wi-Fi, from Neha</span></li>
+      </ul>
     </div>
   </section>
 
-  <section class="pricing" id="pro" aria-labelledby="pro-title">
+  <section class="ask" id="ask" aria-labelledby="t-ask">
     <div class="wrap">
-      <div class="head">
-        <h2 id="pro-title">Free to use. Pro once, yours to keep.</h2>
+      <h2 id="t-ask">Or just ask.</h2>
+      <p class="q">When is Ananya’s wedding, and where?</p>
+      <p class="a" id="answer">Saturday 9 January, in Udaipur.<button type="button" aria-label="Show message 1" data-src="s1">1</button> The music night is the evening before at 7 pm, and the dress code is pastel.<button type="button" aria-label="Show message 2" data-src="s2">2</button></p>
+      <div class="sources">
+        <div class="bub" id="s1"><small>Ananya Iyer in Wedding gang, 4 December</small>Save the date! Saturday 9 January, Udaipur. Invite attached</div>
+        <div class="bub" id="s2"><small>Rahul Mehta in Wedding gang, 11 December</small>Music night is Friday the 8th, 7 pm. Dress code is pastel</div>
       </div>
+      <p class="fine">Every claim points to the message it came from. Ask needs an AI, and you pick it: one that runs on your Mac with Ollama, or your own key for a service like OpenAI, Gemini or Groq. With a key, the messages a question needs are sent to that company.</p>
+    </div>
+  </section>
+
+  <section class="alone" aria-labelledby="t-alone">
+    <div class="wrap">
+      <h2 id="t-alone">Down here, it’s only you.</h2>
+      <dl>
+        <div><dt>It only reads.</dt><dd>Recall never changes WhatsApp’s files and never sends a message.</dd></div>
+        <div><dt>An index, not a copy.</dt><dd>Your messages stay where they are. Recall keeps the map to them.</dd></div>
+        <div><dt>Nowhere to phone home to.</dt><dd>No account, no analytics, no Recall server.</dd></div>
+        <div><dt>Hide any chat.</dt><dd>A hidden chat leaves the index and is never read again.</dd></div>
+      </dl>
+    </div>
+  </section>
+
+  <section class="pricing" id="pro" aria-labelledby="t-pricing">
+    <div class="wrap">
+      <h2 id="t-pricing">Free goes 30 days deep. Pro goes all the way down.</h2>
       <div class="plans">
+        <figure class="scale" aria-label="Drawn to scale for chats that go back to March 2019: Free covers a thin line at the top, Pro covers the whole column.">
+          <div class="column" aria-hidden="true"><i></i><ol><li>2026</li><li>2025</li><li>2024</li><li>2023</li><li>2022</li><li>2021</li><li>2020</li><li>2019</li></ol></div>
+          <figcaption>Drawn to scale. The bright line is 30&nbsp;days.</figcaption>
+        </figure>
         <div class="plan">
-          <p class="name">Free</p>
+          <h3>Free</h3>
           <p class="price">₹0</p>
-          <p class="small">No account, no card.</p>
           <ul>
             <li>Your last 30 days of chats</li>
-            <li>Every feature, including the Vault and Ask</li>
+            <li>Search, the Vault and Ask</li>
             <li>10 questions a day</li>
           </ul>
+          <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
         </div>
         <div class="plan">
-          <p class="name">Pro</p>
-          <p class="price">₹1,499<small>once</small></p>
-          <p class="small">Pay once. No subscription.</p>
+          <h3>Pro</h3>
+          <p class="price">₹1,499 <small>once, no subscription</small></p>
           <ul>
-            <li>Every year of chats you've kept</li>
+            <li>Every year of chats you’ve kept</li>
             <li>Unlimited questions</li>
-            <li>Syncs as new messages arrive</li>
-            <li>Recall in your AI apps, like Claude Desktop (via MCP)</li>
+            <li>New messages appear as they arrive</li>
+            <li>Works inside AI apps like Claude Desktop</li>
           </ul>
-          <p class="note">Pro keys are on their way. Until then, every feature works in Free for your last 30 days.</p>
+          <p class="fine">Pro isn’t on sale yet. Free works today, for your last 30 days.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="install" id="install" aria-labelledby="install-title">
+  <section class="install" id="install" aria-labelledby="t-install">
     <div class="wrap">
-      <div class="head">
-        <h2 id="install-title">Installing Recall</h2>
-        <p class="muted" style="margin-top:14px">Recall isn't notarised by Apple yet, so macOS asks you to confirm it once. It takes a minute.</p>
-      </div>
-      <ol class="steps">
-        <li><div><b>Open the DMG and drag Recall to Applications.</b><p>Then open Recall from your Applications folder.</p></div></li>
-        <li><div><b>Allow it the first time.</b><p>macOS says it can't check the app. Open <b>System Settings → Privacy &amp; Security</b>, scroll down, and click <b>Open Anyway</b>.</p></div></li>
-        <li><div><b>Give it Full Disk Access.</b><p>Recall needs this to read WhatsApp's data, read-only. The app explains each step as you go.</p></div></li>
+      <h2 id="t-install">Installing takes three&nbsp;steps.</h2>
+      <ol>
+        <li><h3>Drag Recall to Applications</h3><p>Open the file you downloaded, drag Recall across, then open it from Applications.</p></li>
+        <li><h3>Tell macOS it’s fine</h3><p>Recall isn’t notarised by Apple yet, so macOS stops it the first time. Go to System Settings, Privacy &amp; Security, scroll down and click <b>Open Anyway</b>.</p></li>
+        <li><h3>Let it read WhatsApp</h3><p>Turn on Full Disk Access for Recall. It needs this to read WhatsApp’s files, and the app shows you where to find it.</p></li>
       </ol>
-      <p class="after muted">After that, updates install from inside the app.</p>
     </div>
+  </section>
+
+  <section class="floor" aria-labelledby="t-floor">
+    <div class="wrap">
+      <h2 id="t-floor">It never went anywhere.</h2>
+      <p class="sub">You just couldn’t find it.</p>
+      <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download for Mac</a>
+      <div class="first">
+        <span>14 March 2019</span>
+        <div class="bub">Hi, it’s Arjun from the trek. Save my number</div>
+      </div>
+    </div>
+    <footer>
+      <span>Recall is independent, and not connected to WhatsApp or Meta. All chats on this page are made up.</span>
+      <a href="https://github.com/kushals256/recall/releases">Releases</a>
+    </footer>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <p class="brand"><img src="assets/icon.png" alt="" width="28" height="28">Recall <span>· Your chats stay on your Mac.</span></p>
-    <a href="https://github.com/kushals256/recall/releases">Releases</a>
-  </div>
-</footer>
+<div class="dock" id="dock">
+  <img src="assets/icon.png" alt="" width="34" height="34">
+  <span class="when" id="when" aria-hidden="true">December 2026</span>
+  <a class="btn" href="https://github.com/kushals256/recall/releases/latest/download/Recall.dmg">Download</a>
+</div>
 </body>
 </html>

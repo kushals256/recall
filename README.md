@@ -1,6 +1,8 @@
 # Recall for Mac
 
-Find anything anyone ever sent you on WhatsApp: passwords, codes, links, amounts, words inside photos and PDFs. Everything stays on your Mac.
+[![A sea made of chat bubbles at sunrise, under the words: Find anything anyone ever sent you.](assets/share.jpg)](https://kushals256.github.io/recall/)
+
+Find anything anyone ever sent you on WhatsApp: passwords, codes, links, amounts, words inside photos and PDFs. Search runs entirely on your Mac.
 
 **[Download Recall for Mac](https://github.com/kushals256/recall/releases/latest/download/Recall.dmg)** (macOS 14 or later, Apple silicon) · [Website](https://kushals256.github.io/recall/)
 
