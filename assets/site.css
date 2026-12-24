@@ -15,10 +15,10 @@
   --bar:64px;
   --surface:max(66vh,470px);             /* where the water starts, and where the sky ends: measured by site.js */
   --horizon:calc(var(--surface)*.64);
-  --glide:cubic-bezier(.3,.9,.25,1);
+  --glide:cubic-bezier(.42,.02,.2,1);
 }
 *{box-sizing:border-box;margin:0}
-html{background:var(--night);scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 28px);overscroll-behavior-y:none;-webkit-text-size-adjust:100%}
+html{background:var(--night);scroll-behavior:smooth;scroll-padding-top:calc(var(--bar) + 28px);overscroll-behavior-y:none;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
 body{position:relative;color:var(--cream);font:400 17px/1.5 var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
 main{overflow-x:clip}
 img,svg,canvas{display:block}
@@ -27,6 +27,7 @@ button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 ul,ol{list-style:none;padding:0}
 :focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+[tabindex="-1"]:focus{outline:none}                               /* where a link just took you */
 .skip{position:fixed;left:-999px;top:10px;z-index:30;background:var(--olive);color:var(--cream);padding:10px 16px;border-radius:10px}
 .skip:focus{left:12px}
 
@@ -36,7 +37,7 @@ ul,ol{list-style:none;padding:0}
   linear-gradient(#b4d3e4,#e6eae2 calc(var(--horizon)*.42),#fbe4c1 var(--horizon),#d9d3bd calc(var(--horizon) + 1px),#8fb0b8 calc(var(--horizon) + 46px),#6d99a9 var(--surface),transparent var(--surface)),
   linear-gradient(#3b8699 var(--surface),#22606f calc(var(--surface) + 200px),#1f4a54 calc(var(--surface) + 320px),#17332e calc(var(--surface) + 1100px),#151e12 calc(var(--surface) + 2300px),#111105)}
 .no-sea .depths{visibility:visible}
-.no-sea #sea{opacity:0}
+.no-sea #sea,.deep.no-sea :is(.parts,.window){opacity:0}
 
 h1,h2,.price strong{font-family:var(--serif);font-weight:300;font-variation-settings:"SOFT" 100,"opsz" 144;text-wrap:balance}
 h2{font-size:clamp(33px,3.1vw,46px);line-height:1.08;letter-spacing:-.024em}
@@ -74,44 +75,64 @@ h3{font-size:18px;font-weight:600;line-height:1.35;letter-spacing:-.008em}
 /* ---------- below it ---------- */
 main>section:not(.hero){margin:var(--gap) var(--side) 0}
 main>section.dive{margin:0}
-main>section.real{position:relative;z-index:1;margin-top:clamp(28px,3vw,44px)}
 html:not(.js) .tabs{display:none}
-.deep main>section.real{margin-top:max(-96px,-11svh)}
 
-/* what it does: the four names stay put while the messages behind them change shape. (.deep is this page with its sea) */
-.stage{display:grid;align-items:center;padding:calc(var(--gap)*.8) var(--side) 0}
+/* what it does: the four names stay put while the messages beside them change shape, and then become the app. (.deep is this page with its sea) */
+.stage{display:grid;padding:calc(var(--gap)*.8) var(--side) 0}
 .parts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(24px,2.7vw,40px)}
 .parts h2{font-size:28px;line-height:1.15;letter-spacing:-.02em}
 .parts h2 button{padding:0;border:0;background:none;text-align:left;font:inherit;font-variation-settings:inherit;letter-spacing:inherit;color:inherit}
-.parts p{margin-top:8px;text-wrap:pretty}
-.parts dl{display:grid;gap:14px;margin-top:18px}
-.parts dt{font-size:16px;font-weight:600}
-.parts dd{margin:0;color:var(--dim);font-size:16px;line-height:1.46;text-wrap:pretty}
-.deep .dive{--step:66vh;--step:66svh;height:calc(100vh + 4*var(--step));height:calc(100svh + 4*var(--step));scroll-margin-top:calc(-1*var(--bar) - 28px - .5*var(--step))}
+/* you ask, Recall answers: the same bubbles the whale is made of, close up */
+.chat{display:grid;gap:7px;padding:8px 0 0}
+.chat>*{width:fit-content;max-width:91%;margin:0;padding:.6em .95em .7em;border-radius:1.12em;color:var(--ink);font-size:clamp(17px,1.17vw,19px);font-weight:500;line-height:1.37;letter-spacing:-.003em;text-wrap:pretty}
+.chat dt{justify-self:end;border-bottom-right-radius:5px;background:var(--sky)}
+.chat dd{border-bottom-left-radius:5px;background:var(--paper)}
+.chat dd+dt{margin-top:7px}
+
+.deep .dive{--step:78vh;--step:78svh;height:calc(100vh + 8.2*var(--step));height:calc(100svh + 8.2*var(--step));scroll-margin-top:calc(-1*var(--bar) - 28px - .5*var(--step))}      /* 4 parts, and 7 looks at the app of 0.6 each: see site.js */
 .deep .stage{position:sticky;top:0;height:100vh;height:100svh;align-content:center;padding:var(--bar) var(--side) 0}
-.deep .parts{display:block;width:min(396px,37%);height:min(486px,100%)}
+.deep .parts{display:block;width:min(max(410px,28.5vw),37%);height:min(max(540px,31vw),100%)}
 .deep .parts h2{font-size:clamp(38px,3.05vw,46px);line-height:1.02}
-.deep .parts h2 button{display:block;width:100%;padding:7px 0 9px;opacity:.42;transition:opacity .3s}
+.deep .parts h2 button{display:block;width:100%;padding:7px 0 9px;opacity:.42;transition:opacity .7s}
 .deep .parts h2 button:hover{opacity:.8}
 .deep .parts .on h2 button{opacity:1}
-.deep .fold{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .55s var(--glide),opacity .22s,visibility 0s .4s}
-.deep .fold>div{min-height:0;overflow:hidden}
-.deep .on .fold{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .55s var(--glide),opacity .45s .16s,visibility 0s}
-.deep .parts p{margin-top:2px;font-size:18.5px;line-height:1.46}
-.deep .parts dl{padding-bottom:18px}
+.deep .fold{display:grid;grid-template-rows:0fr;visibility:hidden;opacity:0;transition:grid-template-rows .9s var(--glide),opacity .3s,visibility 0s .5s}
+.deep .on .fold{grid-template-rows:1fr;visibility:visible;opacity:1;transition:grid-template-rows .9s var(--glide),opacity .2s,visibility 0s}
+.deep .fold .chat{min-height:0;padding:0;overflow:hidden}
+.deep .on .fold .chat{padding:4px 0 16px;overflow:visible}
+.deep .chat>*{box-shadow:0 10px 26px rgba(3,24,32,.26)}
+.deep .parts:not(.lit) .chat>*{opacity:0}
 
 /* the app itself */
-.tabs{display:flex;gap:6px;margin-bottom:16px}
-.tabs button{padding:8px 16px 9px;border:0;border-radius:11px;background:none;color:var(--dim);font-weight:600;transition:background .18s,color .18s}
+.tour{margin-top:var(--gap)}
+.tabs{display:flex;gap:6px;margin-bottom:14px}
+.tabs button{padding:8px 16px 9px;border:0;border-radius:11px;background:none;color:var(--dim);font-weight:600;transition:background .35s,color .35s}
 .tabs button:hover{color:var(--cream)}
 .tabs [aria-pressed=true]{background:rgba(170,209,238,.20);color:var(--cream)}
-.window{position:relative;background:#14150a;aspect-ratio:2320/1504;border-radius:1.81% / 2.79%;box-shadow:0 0 0 1px rgba(210,238,240,.20),0 36px 90px rgba(2,14,16,.52)}
+.window{position:relative}
+.pane{position:relative;overflow:hidden;background:#14150a;aspect-ratio:2320/1504;border-radius:18px;box-shadow:0 0 0 1px rgba(210,238,240,.20),0 36px 90px rgba(2,14,16,.52)}
+.in{position:absolute;inset:0 0 auto;aspect-ratio:2320/1504;transform-origin:0 0}
 /* the new screen fades in over the old one, which only then goes */
-.window img{position:absolute;inset:0;width:100%;visibility:hidden;opacity:0;transition:visibility 0s .24s,opacity 0s .24s}
-.window img.on{z-index:1;visibility:visible;opacity:1;transition:opacity .24s}
+.in img{position:absolute;inset:0;width:100%;visibility:hidden;opacity:0;transition:visibility 0s .55s,opacity 0s .55s}
+.in img.on{z-index:1;visibility:visible;opacity:1;transition:opacity .55s}
 .hot button{position:absolute;z-index:2;left:1.1%;width:3.5%;height:5.4%;padding:0;border:0;background:none;border-radius:26%}
 .hot button:hover{background:rgba(170,209,238,.18)}
 .hot button:nth-child(1){top:14.3%}.hot button:nth-child(2){top:20.5%}.hot button:nth-child(3){top:27.1%}.hot button:nth-child(4){top:33.6%}
+/* the gold frame, and everything outside it a little darker */
+.spot{position:absolute;z-index:3;left:0;top:0;border-radius:17px;box-shadow:0 0 0 2.5px var(--gold),0 0 0 3000px rgba(8,10,4,.60);opacity:0;pointer-events:none;transition:opacity .35s}
+.spot.on{opacity:1;transition:opacity .6s}
+.points{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px clamp(22px,2.7vw,36px);margin-top:26px}
+.points p{margin-top:3px;color:var(--dim);text-wrap:pretty}
+.deep .tour{position:absolute;inset:var(--bar) 0 0;display:grid;align-content:center;justify-content:center;margin:0;--w:min(100vw - 2*clamp(20px,3.2vw,46px),var(--wide),(100vh - var(--bar) - 96px)*1.5426);--w:min(100vw - 2*clamp(20px,3.2vw,46px),var(--wide),(100svh - var(--bar) - 96px)*1.5426);grid-template-columns:var(--w);pointer-events:none}
+.deep .tabs{visibility:hidden;opacity:0;transition:opacity .35s,visibility 0s .35s}
+.deep .touring .tabs{visibility:visible;opacity:1;pointer-events:auto;transition:opacity .8s .5s}
+.deep .touring .pane{pointer-events:auto}
+.deep .points{position:absolute;inset:0;display:block;margin:0}
+.deep .points li{position:absolute;z-index:4;width:max-content;max-width:20.4em;padding:14px 19px 17px;border-radius:21px;font-size:clamp(16.5px,1.12vw,18px);background:var(--paper);color:var(--ink);box-shadow:0 18px 50px rgba(0,8,8,.5);opacity:0;transform:translateY(14px) scale(.94);transform-origin:12% 0;transition:opacity .22s,transform .3s}
+.deep .points [data-side=below]{border-top-left-radius:5px}
+.deep .points [data-side=left]{border-bottom-right-radius:5px;transform-origin:100% 80%}
+.deep .points .on{opacity:1;transform:none;transition:opacity .5s,transform .8s var(--glide)}
+.deep .points p{color:#46482c;line-height:1.42}
 
 /* where the chats go: what stays, and what leaves (its line is broken). Between them, a Mac made of the messages themselves */
 .where{display:grid;grid-template-columns:minmax(0,1.62fr) minmax(0,1fr);gap:clamp(26px,2.4vw,34px) clamp(32px,4.6vw,66px)}
@@ -182,6 +203,7 @@ footer a{padding:5px 0;margin:-5px 0;color:inherit;text-underline-offset:4px}
 
 dialog{border:0;padding:0;color:inherit}
 dialog::backdrop{background:rgba(8,12,6,.56)}
+html:has(dialog[open]){overflow:hidden}                            /* the page waits where it is */
 
 /* ---------- after Download ---------- */
 .sheet{width:min(1040px,100% - 28px);max-height:calc(100% - 28px);margin:auto;padding:clamp(26px,4vw,44px);border-radius:24px;background:var(--paper);color:var(--ink);box-shadow:0 60px 140px rgba(0,0,0,.5)}
@@ -194,28 +216,33 @@ dialog::backdrop{background:rgba(8,12,6,.56)}
 .shut{position:absolute;top:18px;right:18px;width:42px;height:42px;display:grid;place-items:center;border:0;border-radius:12px;background:#efede3;transition:background .15s}
 .shut:hover{background:#e2e0d3}
 .shut svg{width:20px;fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round}
-.toast{position:fixed;z-index:20;left:50%;bottom:26px;padding:12px 20px 13px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:16.5px;font-weight:600;white-space:nowrap;box-shadow:0 18px 50px rgba(0,0,0,.4);transform:translate(-50%,30px);opacity:0;visibility:hidden;transition:transform .35s var(--glide),opacity .25s,visibility .35s}
+.toast{position:fixed;z-index:20;left:50%;bottom:26px;padding:12px 20px 13px;border-radius:14px;background:var(--paper);color:var(--ink);font-size:16.5px;font-weight:600;white-space:nowrap;box-shadow:0 18px 50px rgba(0,0,0,.4);transform:translate(-50%,30px);opacity:0;visibility:hidden;transition:transform .5s var(--glide),opacity .4s,visibility .5s}
 .toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
 
 /* ---------- movement ---------- */
 @media (prefers-reduced-motion:no-preference){
-  dialog[open]{animation:pop .24s var(--glide)}
-  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.98)}}
-  .play .held{animation:carry 2s .3s both}
-  .play .held img{animation:drop 2s .3s both}
-  .play .held .hand{animation:grip 2s .3s both}
-  .play .folder{animation:catch 2s .3s both}
-  .play .allow .hand,.play .access .hand{animation:reach 1.7s 2.1s both}
-  .play .allow b{animation:press 1.7s 2.1s both}
-  .play .access .hand{animation-delay:3.6s}
-  .play .access i{animation:switch 1.7s 3.6s both}
-  .play .access i::after{animation:slide 1.7s 3.6s both}
-  @keyframes carry{0%,14%{transform:none}58%,72%{transform:translateX(calc(100% + 66px + 2*var(--g))) scale(.62)}72.01%{transform:none}}
+  dialog[open]{animation:pop .5s var(--glide)}
+  @keyframes pop{from{opacity:0;transform:translateY(14px)}}
+  .play .held{animation:carry 3.2s .5s both}
+  .play .held img{animation:drop 3.2s .5s both}
+  .play .held .hand{animation:grip 3.2s .5s both}
+  .play .folder{animation:catch 3.2s .5s both}
+  .play .allow .hand,.play .access .hand{animation:reach 2.7s 3.5s both}
+  .play .allow b{animation:press 2.7s 3.5s both}
+  .play .access .hand{animation-delay:6s}
+  .play .access i{animation:switch 2.7s 6s both}
+  .play .access i::after{animation:slide 2.7s 6s both}
+  @keyframes carry{0%,14%{transform:none;animation-timing-function:cubic-bezier(.5,0,.3,1)}58%,72%{transform:translateX(calc(100% + 66px + 2*var(--g))) scale(.62)}72.01%{transform:none}}
   @keyframes drop{0%,58%{opacity:1}68%,74%{opacity:0;transform:scale(.7)}74.01%{transform:none}100%{opacity:1}}
   @keyframes grip{0%{opacity:0;transform:translate(26px,26px)}12%,60%{opacity:1;transform:none}70%,100%{opacity:0}}
   @keyframes catch{0%,58%{transform:none}66%{transform:scale(1.09)}78%{transform:none}}
-  @keyframes reach{0%{opacity:0;transform:translate(46px,54px)}16%{opacity:1}46%{transform:none}54%{transform:scale(.86)}62%,82%{opacity:1;transform:none}100%{opacity:0}}
+  @keyframes reach{0%{opacity:0;transform:translate(46px,54px);animation-timing-function:cubic-bezier(.4,0,.6,1)}16%{opacity:1}46%{transform:none}54%{transform:scale(.86)}62%,82%{opacity:1;transform:none}100%{opacity:0}}
   @keyframes press{0%,48%{transform:none;background:#fff}54%{transform:scale(.95);background:#e9e6da}66%{transform:none;background:#fff}}
+  /* the talk swims over from the shoal: small at first, along a curve, one after the other */
+  .deep .lit .on .chat>*{animation:over 1.15s cubic-bezier(.45,.05,.2,1) both,dip 1.15s cubic-bezier(.3,.5,.4,1) both;animation-delay:calc(.12s + .3s*var(--n))}
+  .chat>:nth-child(1){--n:0;--x:40vw;--y:-7vh}.chat>:nth-child(2){--n:1;--x:46vw;--y:9vh}.chat>:nth-child(3){--n:2.3;--x:38vw;--y:-13vh}.chat>:nth-child(4){--n:3.2;--x:44vw;--y:4vh}
+  @keyframes over{from{opacity:0;translate:var(--x) var(--down,0px);scale:.13}22%{opacity:1}to{opacity:1;translate:0 0;scale:1}}
+  @keyframes dip{from{transform:translateY(var(--y)) rotate(9deg)}to{transform:none}}
   @keyframes switch{0%,52%{background:#c9c8bd}64%{background:#5da7dc}}
   @keyframes slide{0%,52%{transform:translateX(-19px)}66%{transform:none}}
 }
@@ -244,11 +271,11 @@ dialog::backdrop{background:rgba(8,12,6,.56)}
   .deep .parts{display:grid;grid-template-columns:repeat(4,auto);justify-content:space-between;gap:0;width:100%;max-width:600px;height:auto;margin-inline:auto}
   .deep .parts article{display:contents}
   .deep .parts h2{grid-row:1;font-size:clamp(22px,6.1vw,32px)}
-  .deep .fold{grid-area:2/1/3/-1;grid-template-rows:1fr;align-content:start;transition:opacity .2s,visibility 0s .2s}
-  .deep .on .fold{transition:opacity .35s .1s,visibility 0s}
-  .deep .parts p{font-size:17px}
-  .deep .parts dl{gap:10px;margin-top:12px;padding:0}
-  .deep main>section.real{margin-top:10px}
+  .deep .fold{grid-area:2/1/3/-1;grid-template-rows:1fr;align-content:start;transition:opacity .3s,visibility 0s .3s}
+  .deep .on .fold{transition:opacity .2s,visibility 0s}
+  .deep .fold .chat,.deep .on .fold .chat{align-content:start;padding:8px 0 0;overflow:visible}
+  .chat>*{--down:-36vh}.chat>:nth-child(odd){--x:-14vw}.chat>:nth-child(even){--x:9vw}      /* the talk swims down, from the shape above it */
+  .points{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:1fr;gap:26px}
   .steps li{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);grid-template-rows:1fr auto auto 1fr;column-gap:28px}
   .pic{grid-row:1/5;margin:0}
@@ -269,9 +296,19 @@ dialog::backdrop{background:rgba(8,12,6,.56)}
   .deep .floor{min-height:clamp(420px,62svh,540px)}
   .hero h1{font-size:clamp(44px,13.4vw,60px);width:calc(100% - 28px)}
   .get{flex-direction:column;gap:8px}
-  .window{aspect-ratio:1/1.12;overflow:hidden;border-radius:16px}
-  .window img{height:100%;object-fit:cover;object-position:0 0}
+  .pane{aspect-ratio:1/1.12;border-radius:16px}
+  .in{inset:0 auto auto 0;width:172.8%}
+  .deep .in{width:100%}
   .hot{display:none}
+  .points{grid-template-columns:1fr}
+  .chat>*{font-size:16px;padding:9px 14px 10px}
+  /* on a phone the words go under the window */
+  .deep .dive{--step:96vh;--step:96svh}
+  .deep .tour{align-content:start;padding-top:10px}
+  .deep .pane{aspect-ratio:auto;height:calc(100vh - var(--bar) - 98px - var(--words,128px));height:calc(100svh - var(--bar) - 98px - var(--words,128px))}      /* --words: the tallest of them, from site.js */
+  .deep .points{inset:calc(100% + 14px) 0 auto}
+  .deep .points li{left:0;top:0;width:auto;max-width:100%}
+  .deep .points li[data-on]{border-radius:5px 20px 20px 20px;transform-origin:12% 0}
   .tabs{justify-content:space-between;gap:0}
   .tabs button{padding-inline:13px}
   .price table{table-layout:fixed}
@@ -283,7 +320,6 @@ dialog::backdrop{background:rgba(8,12,6,.56)}
   .price tbody tr:last-child{border-bottom:1px solid var(--line)}
   .price tfoot tr{display:block;border:0;white-space:nowrap}
   .price tfoot td,.price tfoot td:nth-child(2){display:inline-block;width:auto;padding-right:18px}
-  .deep main>section.real{margin-top:-40px}
   .steps{gap:32px}
   .steps li{display:block}
   .floor .bub{max-width:252px}
@@ -291,6 +327,11 @@ dialog::backdrop{background:rgba(8,12,6,.56)}
   footer{flex-direction:column}
 }
 @media (max-width:620px) and (max-height:700px){
-  .deep .parts dl{font-size:15px}
-  .deep .parts :is(dt,dd){font-size:15px;line-height:1.38}
+  .deep .chat>*{font-size:15px;line-height:1.34;padding:8px 13px 9px}
+}
+/* on a screen that stands upright, the window leaves out the conversation beside the list (1616 of 2320), which makes it that much bigger */
+@media (min-width:621px) and (max-aspect-ratio:9/10){
+  .deep .tour{--w:min(100vw - 2*clamp(20px,3.2vw,46px),(100vh - var(--bar) - 96px)*1.0745);--w:min(100vw - 2*clamp(20px,3.2vw,46px),(100svh - var(--bar) - 96px)*1.0745)}
+  .deep .pane{aspect-ratio:1616/1504}
+  .deep .points li{max-width:300px}
 }

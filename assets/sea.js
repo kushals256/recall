@@ -4,6 +4,7 @@
    waterline a shoal of the same bubbles. The shoal is a whale at first, then a magnifying glass, a question
    mark, a padlock and the year. Then every bubble turns over, and its back is a piece of the app's window.
    After that a Mac, and at the very bottom, over the oldest messages on the seabed, the whale again.
+   Scrolling only decides which of these it should be. Getting there takes its own time ("the swim").
 
    Screen maths (CSS pixels): a point at height y and distance d lands at  horizon - F * (y - cam) / d.
    The waterline belongs to the page: it sits at the hero's bottom edge and scrolls with it. */
@@ -231,115 +232,47 @@ void main(){
 }`;
 
   /* ---------- the shoal ----------
-     Every bubble has a place in every shape, worked out once below ("the shapes") and kept in a texture:
-     three texels for each. The shader finds its place in the shape before and the shape after, and flies it across. */
+     Where every bubble is gets worked out once a frame, below ("the swim"), and handed over here nearest last. */
   const SHOAL_VS = COMMON + `layout(location = 0) in int aCorner;
-uniform sampler2D uMsg, uRec, uPath; uniform int uA, uB, uLast, uFound; uniform float uE, uMark, uSkin; uniform vec4 uBoxA, uBoxB, uWin, uPush, uKeep[3]; uniform vec2 uSlice, uTurn; uniform float uWords, uFlip, uCrop, uNight;
-out vec2 vL, vUV; out vec3 vPic; flat out vec2 vHalf; flat out vec4 vA; flat out vec3 vD;
-const vec4 GONE = vec4(2., 2., 2., 1.); const float PI = 3.14159265;
-struct Fish { vec3 p, r, u, n, cell; float h, tint, dim, solid; int m; };
-vec3 spin(vec3 v, float yaw, float pitch){
-  float c = cos(yaw), s = sin(yaw); v = vec3(v.x*c - v.z*s, v.y, v.x*s + v.z*c); c = cos(pitch); s = sin(pitch); return vec3(v.x, v.y*c - v.z*s, v.y*s + v.z*c);
-}
-Fish place(int f, vec4 box){
-  vec4 a = texelFetch(uRec, ivec2(gl_InstanceID, f*3), 0), b = texelFetch(uRec, ivec2(gl_InstanceID, f*3 + 1), 0), c = texelFetch(uRec, ivec2(gl_InstanceID, f*3 + 2), 0);
-  Fish o; o.m = int(c.x); o.tint = c.y; o.dim = 1.; o.cell = vec3(0.); int kind = int(a.w); o.solid = kind == 0 || kind == 5 ? 0. : 1.; float D = box.w, unit = box.z*D/uF; vec2 turn = uTurn; vec3 p;
-  if (kind == 1) {                                               // along a stroke, round its tube
-    float s = fract(a.x + uT*c.z), x = s*(a.z - 1.); int i = int(x), q = int(a.y);
-    vec4 g = mix(texelFetch(uPath, ivec2(q + i, f), 0), texelFetch(uPath, ivec2(q + min(i + 1, int(a.z) - 1), f), 0), fract(x));
-    vec2 along = normalize(g.zw), out2 = vec2(-along.y, along.x);
-    p = vec3(g.xy + out2*b.x, b.y); o.h = b.w*(c.w > .5 ? 1. : smoothstep(0., .03, s)*smoothstep(1., .97, s));
-    float cs = cos(b.z), sn = sin(b.z), way = along.x < -.001 ? -1. : 1.;                    // never upside down
-    o.r = vec3(along, 0.)*way; o.u = vec3(out2*cs, sn)*way; o.n = vec3(out2*sn, -cs);
-  } else if (kind >= 2 && kind <= 4) {                           // the whale's skin: 2 its body, 3 a flipper, 4 the tail and the fin on its back
-    p = a.xyz; o.h = b.w; o.n = b.xyz; o.r = vec3(1., c.z, c.w);
-    float x = p.x, A = .010 + .058*x*x, ph = uT*.95 - 3.3*x, lift = A*sin(ph), slope = .116*x*sin(ph) - 3.3*A*cos(ph);
-    if (kind == 3) { float reach = clamp((abs(p.z) - .06)/.2, 0., 1.); lift += .055*reach*reach*sin(uT*.7 + 1.2); }
-    p.y += lift; o.r.y += slope; o.n.x -= slope*o.n.y; o.r = normalize(o.r); o.n = normalize(o.n); o.u = vec3(0.);
-    p.x -= .52; float roll = mix(.16, -.12, uNight) + .05*sin(uT*.31);                                          // by night its lit side leans towards you
-    mat2 R = mat2(cos(roll), sin(roll), -sin(roll), cos(roll));
-    p.yz = R*p.yz; o.r.yz = R*o.r.yz; o.n.yz = R*o.n.yz; turn += vec2(.46, .03);
-  } else if (kind == 6) {                                        // the skin of something that keeps still
-    p = a.xyz; o.h = b.w; o.n = b.xyz; o.r = normalize(vec3(1., c.z, c.w)); o.u = cross(o.r, o.n);
-  } else if (kind == 5) {                                        // a brick in the window
-    p = vec3(0.); o.h = b.w*uWin.w; o.r = vec3(1., 0., 0.); o.u = vec3(0., 1., 0.); o.n = vec3(0., .2, -1.); o.dim = b.x; o.cell = vec3(b.y, a.y, a.z);
-    o.p = vec3((uWin.x + a.x*uWin.z - uRes.x*.5)*D/uF + uCx, uH - (uWin.y + a.y*uWin.w - uHz)*D/uF, D); o.h *= D/uF; return o;
-  } else if (c.w > .5) {                                         // a stray, far behind the shape
-    float d = D + a.z*unit, ro = b.x + sin(uT*.2 + a.x*7.)*.05; vec2 on = box.xy + (a.xy + vec2(sin(uT*.13 + a.x*9.), cos(uT*.11 + a.y*9.))*.012)*box.z;
-    o.r = vec3(cos(ro), sin(ro), .12); o.u = vec3(-sin(ro), cos(ro), .12); o.n = vec3(0., .55, -.83); o.h = b.w*box.z*d/uF; o.dim = b.y;
-    o.p = vec3((on.x - uRes.x*.5)*d/uF + uCx, uH - (on.y - uHz)*d/uF, d); return o;
-  } else {                                                       // a stray, going round and round
-    float th = a.x + uT*c.z; p = vec3(cos(th)*a.y, a.z + sin(uT*.4 + a.x*3.)*.012, sin(th)*a.y*b.x); o.h = b.w; o.dim = b.y;
-    vec3 go = normalize(vec3(-sin(th), .12*cos(uT*.4 + a.x*3.), cos(th)*b.x))*sign(c.z); if (go.x < 0.) go = -go;
-    o.r = go; o.u = normalize(vec3(-go.y*go.x, 1., .25)); o.n = normalize(cross(o.r, o.u)); if (o.n.z > 0.) o.n = -o.n;
-  }
-  p = spin(p, turn.x, turn.y); o.r = spin(o.r, turn.x, turn.y); o.u = spin(o.u, turn.x, turn.y); o.n = spin(o.n, turn.x, turn.y);
-  if (kind >= 2 && kind <= 4) {
-    if (kind == 2) o.h *= smoothstep(.34, .10, o.n.z); else if (o.n.z > 0.) o.n = -o.n;
-    o.u = cross(o.r, o.n); p.y -= p.z*(box.y - uHz)/uF*.90;       // seen from above it would point steeply down, so it's levelled a little
-  }
-  if (f == 6) p.y -= p.z*(box.y - uHz)/uF;                         // the Mac is seen from the same height wherever it is on the screen
-  o.h *= unit; o.p = vec3((box.x - uRes.x*.5)*D/uF + uCx, uH - (box.y - uHz)*D/uF, D) + p*unit; return o;
-}
-float hash(int i){ return fract(sin(float(i)*12.9898)*43758.5453); }
+layout(location = 1) in vec4 aAt;                                // its middle, seen from the camera, and its height
+layout(location = 2) in vec4 aRun;                               // the way its writing runs, and its tint
+layout(location = 3) in vec4 aRise;                              // the way up on it, and how strongly it shows
+layout(location = 4) in vec4 aFace;                              // the way it faces, and how far it has turned over
+layout(location = 5) in vec4 aSays;                              // its message, its width and height as type, and how much of the writing shows
+layout(location = 6) in vec4 aPiece;                             // its piece of the window: the middle, half the width; and 1 for the dark layer under a bubble
+layout(location = 7) in vec2 aMark;                              // how strongly it's marked as found; how far its piece of the window is from its middle
+uniform sampler2D uMsg; uniform vec4 uWin, uView; uniform float uAway;
+out vec2 vL, vUV; out vec3 vPic; flat out vec2 vHalf, vInk; flat out vec4 vA, vType; flat out vec3 vD;
 void main(){
-  vec2 k = vec2(aCorner & 1, aCorner >> 1)*2. - 1.; int id = gl_InstanceID; float mark = 0., turned = 0.; vec3 cell = vec3(0.); Fish o;
-  if (id == uLast) {                                             // the one that was found, in the glass
-    o.m = uFound; o.tint = 0.; o.dim = 1.; o.solid = 0.; mark = 1.; float D = uBoxB.w, unit = uBoxB.z*D/uF, e = uMark;
-    vec3 p = spin(vec3(-.10, .11, -.05), uTurn.x, uTurn.y); o.h = .175*unit*smoothstep(0., .35, e);
-    o.r = spin(vec3(1., 0., 0.), uTurn.x, uTurn.y); o.u = spin(vec3(0., 1., 0.), uTurn.x, uTurn.y); o.n = vec3(0., .35, -.94);
-    o.p = vec3((uBoxB.x - uRes.x*.5)*D/uF + uCx, uH - (uBoxB.y - uHz)*D/uF, D) + p*unit; vec3 eyeAt = vec3(uCx, uH, 0.); o.p = eyeAt + (o.p - eyeAt)*mix(2.6, 1., e);          // out of the distance, straight at you
-    if (e <= 0.) { gl_Position = GONE; return; }
-  } else {
-    o = place(uA, uBoxA);
-    if (uE > 0.) {
-      Fish w = place(uB, uBoxB); float r = hash(id), late = float(id)/float(uLast)*.42 + r*.12, span = .46; cell = w.cell;
-      if (uFlip > 0. && cell.z > 0.) { late = cell.y*.18 + r*.08; span = .34; turned = smoothstep(0., 1., clamp((uE - .46 - .36*cell.y - .03*cell.x - .02*r)/.09, 0., 1.)); }
-      float e = smoothstep(0., 1., clamp((uE - late)/span, 0., 1.)), arc = sin(e*PI);
-      vec3 gap = w.p - o.p; float far = length(gap.xy);
-      o.p = mix(o.p, w.p, e) + (vec3(-gap.y, gap.x, 0.)*.22 + vec3((r - .5)*2.2, (hash(id + 999) - .5)*2.2, -min(3.6, .9 + far*.30)*(.35 + r)))*arc;
-      o.r = normalize(mix(o.r, w.r, e) + vec3(0., 0., .001)); o.u = normalize(mix(o.u, w.u, e) + vec3(0., .001, 0.)); o.n = normalize(mix(o.n, w.n, e) + vec3(0., .001, 0.));
-      o.h = mix(o.h, w.h, e); o.dim = mix(o.dim, w.dim, e);
-      if (max(o.tint, w.tint) < 1.5) o.tint = mix(o.tint, w.tint, e);
-      else {                                                       // the eye, and the dark under the skin, are only that in the whale itself
-        bool there = w.tint > 1.5; float in2 = there ? e : 1. - e, odd = there ? w.tint : o.tint, plain = there ? o.tint : w.tint; o.tint = in2 > .94 ? odd : plain; if (odd > 2.5 && in2 <= .94) o.dim *= 1. - smoothstep(.45, .9, in2);
-      }
-      o.solid = e < .04 ? o.solid : e > .96 ? w.solid : 0.; if (e > .5) o.m = w.m;
-    }
+  vec2 k = vec2(aCorner & 1, aCorner >> 1)*2. - 1.; vec3 P = aAt.xyz; float size = aAt.w/aSays.z, skin = aPiece.w, wide = P.z/uF, open = abs(cos(aFace.w*3.14159265));
+  int m = int(aSays.x + .5); vec4 a = texelFetch(uMsg, ivec2(m, 0), 0), b = texelFetch(uMsg, ivec2(m, 1), 0);
+  vec2 halfSize = aSays.yz*.5 + skin*aSays.z*vec2(.26, .20), l = k*(halfSize + 1.3*wide/size); if (skin > 0.) P -= aFace.xyz*aAt.w*.10; vPic = vec3(0.);
+  if (aFace.w > .5) {                                            // its back: exactly the piece of the window it lies on
+    vec2 piece = vec2(aPiece.z*uWin.z, aAt.w/wide/1.68) + .6; l = k*piece*wide; P.x += aMark.y*wide;
+    vPic = vec3(uView.xy + vec2(aPiece.x + k.x*piece.x/uWin.z, aPiece.y - k.y*piece.y/uWin.w)*uView.zw, .5 + .5*open); size = 1.;
   }
-  vec4 a = texelFetch(uMsg, ivec2(o.m, 0), 0), b = texelFetch(uMsg, ivec2(o.m, 1), 0); vec3 P = o.p;
-  vec2 at = vec2(uRes.x*.5 + uF*(P.x - uCx)/P.z, uHz + uF*(uH - P.y)/P.z), off = at - uPush.xy;           // a hand in the water: they get out of its way
-  float l2 = dot(off, off), near = exp(-l2/(uPush.w*uPush.w))*uPush.z; off /= sqrt(l2) + 1.;
-  P += vec3(off.x, -off.y, 0.)*near*uPush.w*.55*P.z/uF; P.z -= near*1.6*hash(id + 77);
-  vec2 room = vec2(o.h*b.x/b.y, o.h)*.5*uF/P.z; for (int i = 0; i < 3; i++) { vec2 g = max(uKeep[i].xy - at - room, at - room - uKeep[i].zw); o.dim *= mix(1., smoothstep(-8., 34., max(g.x, g.y)), i == 0 ? uWords : 1.); }
-  float order = P.z + (o.tint > 2.5 && o.solid > .5 ? .9 : 0.); if (o.dim < .01 || o.h < .002 || P.z < .8 || order < uSlice.x || order >= uSlice.y) { gl_Position = GONE; return; }
-  float size = o.h/b.y; vec2 halfSize = b.xy*.5 + uSkin*b.y*vec2(.26, .20), l = k*(halfSize + 1.3*P.z/uF/size); if (uSkin > 0.) { if (o.solid < .5) { gl_Position = GONE; return; } P -= o.n*o.h*.10; }
-  float open = abs(cos(turned*PI)); vPic = vec3(0.);
-  if (turned > .5) {                                             // its back: exactly the piece of the window it lies on
-    float wide = P.z/uF; vec2 piece = vec2(cell.z*uWin.z, o.h/wide/1.68) + .6; l = k*piece*wide; P.x = (uWin.x + cell.x*uWin.z - uRes.x*.5)*wide + uCx;
-    vPic = vec3((cell.x + k.x*piece.x/uWin.z)*uCrop, cell.y - k.y*piece.y/uWin.w, .5 + .5*open); size = 1.;
-  }
-  P += (o.r*l.x + o.u*l.y*open)*size;
-  gl_Position = vec4(2.*uF*(P.x - uCx)/uRes.x, P.z*(1. - 2.*uHz/uRes.y) + 2.*uF*(P.y - uH)/uRes.y, 0., P.z);
-  float light = smoothstep(-.62, .92, dot(o.n, vec3(.24, .83, -.50)));
-  light *= .80 + .55*texture(uNoise, vec2(o.p.x*.035 + uT*.013, o.p.z*.05 + o.p.y*.02 - uT*.017)).r;                             // the light dances on them
-  vL = l; vHalf = halfSize; vUV = mix(a.xy, a.zw, vec2(l.x, -l.y)/halfSize*.5 + .5); vA = vec4(o.tint, light, o.dim, mark); vD = vec3(o.p.z, uBoxA.w, smoothstep(-.35, 1., dot(o.n, vec3(.05, -.86, -.50))));
+  P += (aRun.xyz*l.x + aRise.xyz*l.y*open)*size;
+  gl_Position = vec4(2.*uF*P.x/uRes.x, P.z*(1. - 2.*uHz/uRes.y) + 2.*uF*P.y/uRes.y, 0., P.z);
+  float light = smoothstep(-.62, .92, dot(aFace.xyz, vec3(.24, .83, -.50)));
+  light *= .80 + .55*texture(uNoise, vec2((aAt.x + uCx)*.035 + uT*.013, aAt.z*.05 + (aAt.y + uH)*.02 - uT*.017)).r;             // the light dances on them
+  vL = l; vHalf = halfSize; vUV = vec2(l.x, -l.y)/b.xy + .5; vType = a; vInk = vec2(aSays.w, skin);
+  vA = vec4(aRun.w, light, aRise.w, aMark.x); vD = vec3(aAt.z, uAway, smoothstep(-.35, 1., dot(aFace.xyz, vec3(.05, -.86, -.50))));
 }`;
 
   const SHOAL_FS = COMMON + `
-uniform sampler2D uAtlas, uPic; uniform float uPx, uShow, uSkin, uNight; in vec2 vL, vUV; in vec3 vPic; flat in vec2 vHalf; flat in vec4 vA; flat in vec3 vD; out vec4 o;
+uniform sampler2D uAtlas, uPic; uniform float uPx, uNight; in vec2 vL, vUV; in vec3 vPic; flat in vec2 vHalf, vInk; flat in vec4 vA, vType; flat in vec3 vD; out vec4 o;
 void main(){
-  vec2 px = vec2(gl_FragCoord.x, uRes.y*uPx - gl_FragCoord.y)/uPx; float side = px.y - waterline(px.x), show = smoothstep(-1., 1., side)*uShow; if (show <= 0.) discard;
+  vec2 px = vec2(gl_FragCoord.x, uRes.y*uPx - gl_FragCoord.y)/uPx; float side = px.y - waterline(px.x), show = smoothstep(-1., 1., side); if (show <= 0.) discard;
   if (vPic.z > 0.) { vec4 pic = texture(uPic, vPic.xy); o = vec4(pic.rgb*vPic.z, pic.a)*show; return; }
-  bool eye = vA.x > 1.5 && vA.x < 2.5; if (vA.x > 2.5 && uSkin < .5) discard; float tint = min(vA.x, 1.);
+  bool eye = vA.x > 1.5 && vA.x < 2.5; float tint = min(vA.x, 1.);
   vec2 q = vL; float rad = min(.155, vHalf.y); if (q.y < 0. && (tint > .5 ? q.x > 0. : q.x < 0.)) rad *= .28; if (eye) rad = vHalf.y;
   vec2 e = abs(q) - (eye ? vHalf.yy : vHalf) + rad; float sd = min(max(e.x, e.y), 0.) + length(max(e, 0.)) - rad, aa = max(fwidth(sd), 1e-4), body = 1. - smoothstep(-aa*.75, aa*.75, sd);
-  vec2 ink = texture(uAtlas, vUV).rg*step(sd, 0.); float mark = max(ink.g - ink.r, 0.)*vA.w;
+  vec2 in2 = step(0., vUV)*step(vUV, vec2(1.)), ink = texture(uAtlas, mix(vType.xy, vType.zw, vUV)).rg*in2.x*in2.y*step(sd, 0.)*vInk.x; float mark = max(ink.g - ink.r, 0.)*vA.w;
   float deepness = smoothstep(200., 2600., side);
   vec3 paper = mix(vec3(1.,.992,.955), vec3(.640,.835,.965), tint), shade = mix(vec3(.17,.37,.46), vec3(.20,.29,.27), deepness);
   vec3 c = paper*mix(shade, vec3(1.03), vA.y); c = mix(c, vec3(1.,.815,.385), mark); c = mix(c, vec3(.10,.13,.07)*mix(.7, 1., vA.y), ink.r*.86);
   c = mix(c, c*vec3(.27,.35,.36) + paper*vec3(.90,.65,.30)*vD.z*vD.z*(1. - ink.r*.8), uNight);                                  // by night, the light comes from below
-  if (uSkin > 0.) c = mix(vec3(.055,.16,.21), vec3(.045,.09,.085), deepness)*(.45 + vA.y)*(1. - uNight*.72);
+  if (vInk.y > 0.) c = mix(vec3(.055,.16,.21), vec3(.045,.09,.085), deepness)*(.45 + vA.y)*(1. - uNight*.72);
   if (eye) c = mix(vec3(.03,.07,.09), vec3(.85,.93,.95), smoothstep(.075, .045, length(vL - vec2(-.055, .065))));
   c = mix(c, water(side) + vec3(.02,.04,.04), 1. - exp(-max(vD.x - vD.y + 2.5, 0.)*.052));      // what is further away is more water
   o = vec4(c, 1.)*body*show*vA.z;
@@ -434,13 +367,13 @@ void main(){
     const msg = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, msg);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, cells.length, 2, 0, gl.RGBA, gl.FLOAT, info);
     for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST);
-    return { t, msg, count: TALK.length, ...spread(TALK.length), long: cells.map((k) => k.w / k.h) };
+    return { t, msg, count: TALK.length, ...spread(TALK.length), long: cells.map((k) => k.w / k.h), wide: Float32Array.from(cells, (k) => k.w / PPU), tall: Float32Array.from(cells, (k) => k.h / PPU) };
   }
 
   /* ---------- the shapes ----------
      All of them are rows of bubbles laid end to end like bricks, with the leftover space shared out between them.
      A shape is about 1 high, y up. The last one is the drift they come out of. */
-  const WHALE = 0, LENS = 1, ASK = 2, VAULT = 3, YEAR = 4, WINDOW = 5, MAC = 6, DRIFT = 7, SHAPES = 8, ROAD = 2048;
+  const WHALE = 0, LENS = 1, ASK = 2, VAULT = 3, YEAR = 4, WINDOW = 5, MAC = 6, DRIFT = 7, SHAPES = 8, HOME = 8, ROAD = 2048;   // HOME: the whale again, at the bottom
   const arc = (x, y, r, from, to, ry = r) => (t) => { const a = ((from + (to - from) * t) * Math.PI) / 180; return [x + r * Math.cos(a), y + ry * Math.sin(a)]; };
   const run = (...p) => (t) => { const n = p.length - 1, i = Math.min(n - 1, Math.floor(t * n)), k = t * n - i; return [p[i][0] + (p[i + 1][0] - p[i][0]) * k, p[i][1] + (p[i + 1][1] - p[i][1]) * k]; };
   const bend = (a, b, c, d) => (t) => [0, 1].map((i) => a[i] * (1 - t) ** 3 + 3 * b[i] * t * (1 - t) ** 2 + 3 * c[i] * t * t * (1 - t) + d[i] * t ** 3);
@@ -583,17 +516,17 @@ void main(){
     const stray = (f, i, n) => (f === DRIFT ? around(0.7, 0.55) : f === WHALE ? around(0.6, 0.5) : behind(i, n));
     lists.forEach((list, f) => { if (f === WINDOW && list.length > all) list.length = all; for (let i = 0; i < all; i++) put(f, i, list[i] || stray(f, i - list.length, all - list.length)); });
     function put(f, i, r) { for (let k = 0; k < 3; k++) records.set(r.slice(k * 4, k * 4 + 4), ((f * 3 + k) * all + i) * 4); }
-    const float = (w, h, data) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA32F, w, h, 0, gl.RGBA, gl.FLOAT, data); for (const p of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, p, gl.NEAREST); return t; };
-    return { rec: float(all, SHAPES * 3, records), path: float(ROAD, SHAPES, roads), all, small, ratio, sizes: lists.map((l) => l.length), roads: used };
+    return { rec: records, roads, all, small, ratio };
   }
 
   /* ---------- state ---------- */
   const s = {
-    w: 1, h: 1, px: 1, q: 1, hz: 400, line: 700, total: 4000, sun: 0, up: 80,
-    clear: [0, 0, 0, 0], pose: null, k: 0, born: 0, veil: 1, hand: { x: -999, y: -999, z: 0 }, stir: 0, turn: [0, 0], t: 0, last: 0, flow: 0, rise: 0, cx: 0, rip: new Float32Array(32), nextRip: 0,
+    w: 1, h: 1, px: 1, q: 1, f: 900, hz: 400, line: 700, total: 4000, sun: 0, up: 80,
+    clear: [0, 0, 0, 0], pose: null, tick: null, seen: null, hand: { x: -999, y: -999, z: 0 }, stir: 0, turn: [0, 0], t: 0, sea: 0, last: 0, flow: 0, rise: 0, cx: 0, rip: new Float32Array(32), nextRip: 0,
+    goal: DRIFT, since: 0, box: [], win: [0, 0, 1, 1], view: [0, 0, 1, 1], keep: [], words: 0, veil: 0, night: 0, found: 0, shown: 0, left: 1, hurry: false, glow: [0, 0, 0, 0], lag: [0, 0, 0],
     ptr: { x: 0, d: 9, z: 0, want: 0, px: -1, py: -1 },
   };
-  let back, tiles, fish, tex, crowd, picture = null, ready = false;
+  let back, tiles, fish, flat, school, tex, crowd, picture = null, ready = false;
 
   const F = () => Math.max(s.h, 620) * 1.05;
   const cam = (y = scrollY) => ((s.line - y - s.hz) * NEAR) / F();
@@ -601,17 +534,19 @@ void main(){
   function build() {
     back = program(BACK_VS, BACK_FS); tiles = program(TILE_VS, TILE_FS); fish = program(SHOAL_VS, SHOAL_FS);
     const a = atlas(); tex = { ...a, noise: noise(), atlas: a.t, pic: null }; settle(); if (picture) hang();
-    gl.bindVertexArray(gl.createVertexArray());                  // the four corners of a rectangle, the only thing the shaders are handed: they work out the rest from which bubble it is
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Int32Array([0, 1, 2, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribIPointer(0, 1, gl.INT, 0, 0);
+    const four = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, four); gl.bufferData(gl.ARRAY_BUFFER, new Int32Array([0, 1, 2, 3]), gl.STATIC_DRAW);     // the four corners of a rectangle
+    const corners = () => { const v = gl.createVertexArray(); gl.bindVertexArray(v); gl.bindBuffer(gl.ARRAY_BUFFER, four); gl.enableVertexAttribArray(0); gl.vertexAttribIPointer(0, 1, gl.INT, 0, 0); return v; };
+    school = { shape: corners(), list: gl.createBuffer() }; gl.bindBuffer(gl.ARRAY_BUFFER, school.list);                                                      // and for the shoal, one line of numbers per bubble
+    for (let i = 0; i < 7; i++) { gl.enableVertexAttribArray(i + 1); gl.vertexAttribPointer(i + 1, i < 6 ? 4 : 2, gl.FLOAT, false, EACH * 4, i * 16); gl.vertexAttribDivisor(i + 1, 1); }
+    flat = corners();
     gl.disable(gl.DEPTH_TEST); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     ready = true;
   }
 
   /** Everyone's places, worked out for this size of screen. */
   function settle() {
-    const small = s.w < 700, win = s.pose && s.pose(0).win, ratio = win ? win[2] / win[3] : 1.543; if (crowd && ready && crowd.small === small && Math.abs(crowd.ratio / ratio - 1) < 0.08) return;
-    if (crowd && ready) { gl.deleteTexture(crowd.rec); gl.deleteTexture(crowd.path); }
-    crowd = shapes(tex.long, tex.count, small, ratio); tex.rec = crowd.rec; tex.path = crowd.path;
+    const small = s.w < 700, win = s.pose && s.pose().win, ratio = win ? win[2] / win[3] : 1.543; if (crowd && ready && crowd.small === small && Math.abs(crowd.ratio / ratio - 1) < 0.08) return;
+    crowd = shapes(tex.long, tex.count, small, ratio); muster();
   }
   /** The app's own picture, for the backs of the bubbles. */
   function hang() {
@@ -629,11 +564,11 @@ void main(){
 
   function use(g, cy) {
     gl.useProgram(g.p); const u = g.at, f = F(), set = (n, ...v) => u[n] && gl["uniform" + v.length + "f"](u[n], ...v);
-    set("uRes", s.w, s.h); set("uPx", s.px); set("uT", s.t); set("uF", f); set("uHz", s.hz); set("uH", cy); set("uW", s.line - scrollY);
+    set("uRes", s.w, s.h); set("uPx", s.px); set("uT", s.sea); set("uF", f); set("uHz", s.hz); set("uH", cy); set("uW", s.line - scrollY);
     set("uCx", s.cx); set("uTotal", s.total); set("uDepth", (s.total * NEAR) / f);
     set("uFloor", cam(s.line + s.total - s.h) - ((s.h * 0.94 - s.hz) * NEAR) / f);
     set("uSun", s.sun / f, s.up / f); set("uPtr", s.ptr.x, s.ptr.d, s.ptr.z); gl.uniform4fv(u.uRip, s.rip);
-    [["uNoise", tex.noise], ["uAtlas", tex.atlas], ["uMsg", tex.msg], ["uRec", tex.rec], ["uPath", tex.path], ["uPic", tex.pic]].forEach(([n, t], i) => {
+    [["uNoise", tex.noise], ["uAtlas", tex.atlas], ["uMsg", tex.msg], ["uPic", tex.pic]].forEach(([n, t], i) => {
       if (!u[n] || !t) return; gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); gl.uniform1i(u[n], i);
     });
     return set;
@@ -642,8 +577,7 @@ void main(){
   function draw() {
     const cy = cam(), line = s.line - scrollY, f = F(), half = (s.w * 0.5) / f;
     gl.viewport(0, 0, canvas.width, canvas.height);
-    const pose = s.pose && s.pose(scrollY), stage = pose && line < s.h + 20 ? between(pose) : null, lit = use(back, cy);
-    if (stage) lit("uGlow", stage.x, stage.y, stage.size * 0.62, stage.glow); else lit("uGlow", 0, 0, 1, 0);
+    const lit = use(back, cy); lit("uGlow", s.glow[0], s.glow[1], Math.max(1, s.glow[2] * 0.62), s.glow[3]);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     const set = use(tiles, cy), u = tiles.at, cols = Math.ceil((2 * (FAR * half + 3)) / DX), rows = Math.floor((FAR - 1.5) / DZ);
     gl.uniform1i(u.uM, tex.count); gl.uniform1i(u.uStep, tex.step); gl.uniform1i(u.uStride, tex.stride); set("uFlow", s.flow); set("uRise", s.rise); set("uClear", s.clear[0], s.clear[1] - scrollY, s.clear[2], s.clear[3] - scrollY);
@@ -651,31 +585,169 @@ void main(){
     if (line > -40 || cy > -9) pass(0, cols, rows, cy > 0 ? FAR : 46);
     if (line < s.h + 40) {
       if (cy - cam(s.line + s.total - s.h) < 9) { set("uFlow", 0); pass(1, cols, rows, 44); }
-      if (stage && stage.show > 0 && !stage.gone) shoal(stage, cy);
+      if (lot) shoal(cy);
     }
   }
 
-  const AWAY = 15;                                               // how far off the shoal is
-  /** Which two shapes it is between, and how far across. Numbers 0 to 6 are the shapes in order; past 6 it gathers into the whale again. */
-  function between({ box, win, keep, words, night }) {
-    const start = s.born < 1 && s.k < 0.02, i = start ? 0 : s.k > 6 ? 6 : Math.min(5, Math.floor(s.k)), e = start ? s.born : s.k - i, gather = start || i === 6;
-    const B = box[start ? 0 : i + 1] || box[i], A = gather ? B : box[i] || B, mid = (n) => A[n] + (B[n] - A[n]) * e, flips = i === 4 && !!tex.pic;
-    return { a: gather ? DRIFT : i, b: gather ? WHALE : i + 1, e, A, B, win, keep, words, flips, night: i === 6 ? night : 0, show: s.veil * (i === 4 && !flips ? 1 - Math.max(0, Math.min(1, (s.k - 4.84) / 0.16)) : i === 6 ? Math.min(1, e / 0.2) : 1),
-      x: mid(0), y: mid(1), size: mid(2), glow: i === 4 ? 1 - e : i === 5 ? e : i === 6 ? 0.4 : 1, gone: (gather || e === 1) && (B[1] - B[2] > s.h || B[1] + B[2] < 0) };
+  /* ---------- the swim ----------
+     Every bubble makes its own way from where it is to its place in the next shape. It sets off when its turn comes, gathers speed,
+     follows a slight curve and slows down again before it arrives. If the shape changes on the way, it bends towards the new one
+     from wherever it is, at the speed it has: nothing ever jumps, however fast the page is scrolled. */
+  const AWAY = 15, CUTS = 14, EACH = 26, WAS = 17;                // how far off the shoal is; how finely near and far are sorted; numbers per bubble for the shaders, and to remember
+  //            how long the last one waits before it sets off, and how long the quickest takes: whale, glass, question mark, padlock, year, window, Mac, -, whale
+  const WAIT = [0.8, 0.55, 0.5, 0.5, 0.5, 0.45, 0.5, 0, 1.0], TAKES = [1.5, 1.3, 1.15, 1.15, 1.15, 1.0, 1.15, 1, 1.75], TURNS = 1.25, FLIP = 0.46;       // when the first turns over, and how long that takes
+  const ramp = (a, b, v) => { v = Math.max(0, Math.min(1, (v - a) / (b - a))); return v * v * (3 - 2 * v); }, towards = (dt, speed) => 1 - Math.exp(-dt * speed);
+  // the one being looked at: its middle, height, three directions, looks, what it says, and its piece of the window
+  let X = 0, Y = 0, Z = 0, high = 0, rx = 0, ry = 0, rz = 0, ux = 0, uy = 0, uz = 0, nx = 0, ny = 0, nz = 0, tint = 0, dim = 0, solid = 0, says = 0, wide = 0, tall = 0, ink = 0, cellX = 0, cellY = 0, cellW = 0, shift = 0;
+  let crew = null, raw = null, out = null, lot = 0; const lean = new Float64Array(8), first = new Int32Array(CUTS * 2 + 1);
+
+  function muster() {
+    const n = crowd.all, f = (k) => new Float32Array(n * k);
+    crew = { n, goal: new Uint8Array(n).fill(s.goal), when: new Float64Array(n), t0: new Float64Array(n).fill(-99), T: f(1).fill(1), gap: f(3), go: f(3), bow: f(3), was: f(WAS), over: f(1), push: f(3), cut: new Uint8Array(n),
+      luck: Float32Array.from({ length: n }, (_, i) => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); }) };
+    raw = f(EACH); out = f(EACH * 2 + 1); if (out.length < (2 * n + 1) * EACH) out = new Float32Array((2 * n + 1) * EACH);
   }
-  function shoal(p, cy) {
-    const set = use(fish, cy), u = fish.at, h = s.hand, n = crowd.all;
-    gl.uniform1i(u.uA, p.a); gl.uniform1i(u.uB, p.b); gl.uniform1i(u.uLast, n); gl.uniform1i(u.uFound, TALK.indexOf(FOUND)); set("uE", p.e); set("uShow", p.show);
-    set("uBoxA", ...p.A, AWAY); set("uBoxB", ...p.B, AWAY);
-    set("uWin", ...p.win); set("uPush", h.x, h.y, h.z, Math.min(130, s.w * 0.16)); set("uTurn", ...s.turn); gl.uniform4fv(u.uKeep, p.keep); set("uWords", p.words); set("uFlip", p.flips ? 1 : 0); set("uCrop", Math.min(1, p.win[2] / p.win[3] / 1.5426)); set("uNight", p.night);
-    const cuts = s.w < 700 ? 9 : 14, from = AWAY + 8, step = 15 / cuts;                    // nearest last, a slice at a time
-    set("uMark", 0);
-    for (let i = 0; i < cuts; i++) { set("uSlice", i === cuts - 1 ? 0 : from - step * (i + 1), i ? from - step * i : 1e4); for (const skin of [1, 0]) { set("uSkin", skin); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n); } }
-    const found = p.b === LENS ? (p.e - 0.55) / 0.45 : p.a === LENS ? 1 - p.e / 0.22 : 0;
-    if (found > 0) { const e = found * found * (3 - 2 * found); set("uMark", e); if (p.a === LENS) set("uBoxB", ...p.A, AWAY); set("uSlice", 0, 1e4); lone(n); }
+  /** Turns a direction the way the whole shape is turned. Two turns are kept ready: the whale's own, and everyone else's. */
+  let tx = 0, ty = 0, tz = 0;
+  function spin(x, y, z, o) { const a = x * lean[o + 1] + z * lean[o]; tx = x * lean[o] - z * lean[o + 1]; ty = y * lean[o + 2] - a * lean[o + 3]; tz = y * lean[o + 3] + a * lean[o + 2]; }
+
+  /** The place of bubble i in shape f, as it is just now. `t` is the time for those that travel along a line. */
+  function place(f, i, t) {
+    const n = crowd.all, rec = crowd.rec, box = s.box[f], a = ((f === HOME ? WHALE : f) * 3 * n + i) * 4, b = a + n * 4, c = b + n * 4, kind = rec[a + 3], unit = box ? (box[2] * AWAY) / s.f : 1; let x = 0, y = 0, z = 0, o = 0;
+    says = rec[c]; tint = rec[c + 1]; dim = 1; high = rec[b + 3]; solid = kind === 0 || kind === 5 ? 0 : 1; cellW = shift = 0;
+    if (kind === 5) {                                              // a brick in the window
+      const w = s.win; cellX = rec[b + 1]; cellY = rec[a + 1]; cellW = rec[a + 2]; shift = (cellX - rec[a]) * w[2]; dim = rec[b]; high *= (w[3] * AWAY) / s.f;
+      X = ((w[0] + rec[a] * w[2] - s.w / 2) * AWAY) / s.f; Y = ((s.hz - w[1] - cellY * w[3]) * AWAY) / s.f; Z = AWAY; rx = 1; ry = rz = ux = uz = nx = 0; uy = 1; ny = 0.196; nz = -0.981; return;
+    }
+    if (kind === 1) {                                              // along a line, round its tube
+      const r = crowd.roads, len = rec[a + 2], road = (f * ROAD + rec[a + 1]) * 4, d = rec[b], cs = Math.cos(rec[b + 2]), sn = Math.sin(rec[b + 2]); let q = rec[a] + t * rec[c + 2]; q -= Math.floor(q);
+      const at = q * (len - 1), k = at - Math.floor(at), g = road + Math.floor(at) * 4, h = Math.min(g + 4, road + (len - 1) * 4); let ax = r[g + 2] + (r[h + 2] - r[g + 2]) * k, ay = r[g + 3] + (r[h + 3] - r[g + 3]) * k; const l = Math.hypot(ax, ay) || 1; ax /= l; ay /= l;
+      x = r[g] + (r[h] - r[g]) * k - ay * d; y = r[g + 1] + (r[h + 1] - r[g + 1]) * k + ax * d; z = rec[b + 1]; if (rec[c + 3] < 0.5) high *= ramp(0, 0.03, q) * ramp(1, 0.97, q);
+      const way = ax < -0.001 ? -1 : 1; rx = ax * way; ry = ay * way; rz = 0; ux = -ay * cs * way; uy = ax * cs * way; uz = sn * way; nx = -ay * sn; ny = ax * sn; nz = -cs;                  // never upside down
+    } else if (kind >= 2 && kind <= 4) {                           // the whale's skin: 2 its body, 3 a flipper, 4 the tail and the fin on its back
+      x = rec[a]; y = rec[a + 1]; z = rec[a + 2]; nx = rec[b]; ny = rec[b + 1]; nz = rec[b + 2]; rx = 1; ry = rec[c + 2]; rz = rec[c + 3]; o = 4;
+      const A = 0.010 + 0.058 * x * x, ph = s.t * 0.78 - 3.3 * x, sp = Math.sin(ph), slope = 0.116 * x * sp - 3.3 * A * Math.cos(ph); y += A * sp; ry += slope; nx -= slope * ny;
+      if (kind === 3) { const reach = Math.max(0, Math.min(1, (Math.abs(z) - 0.06) / 0.2)); y += 0.055 * reach * reach * Math.sin(s.t * 0.58 + 1.2); }
+      let l = Math.hypot(rx, ry, rz); rx /= l; ry /= l; rz /= l; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l; x -= 0.52;
+      const roll = (f === HOME ? -0.12 : 0.16) + 0.05 * Math.sin(s.t * 0.31), cr = Math.cos(roll), sr = Math.sin(roll); let v = y;                        // by night its lit side leans towards you
+      y = cr * v - sr * z; z = sr * v + cr * z; v = ry; ry = cr * v - sr * rz; rz = sr * v + cr * rz; v = ny; ny = cr * v - sr * nz; nz = sr * v + cr * nz;
+    } else if (kind === 6) {                                       // the skin of something that keeps still
+      x = rec[a]; y = rec[a + 1]; z = rec[a + 2]; nx = rec[b]; ny = rec[b + 1]; nz = rec[b + 2]; const l = Math.hypot(1, rec[c + 2], rec[c + 3]); rx = 1 / l; ry = rec[c + 2] / l; rz = rec[c + 3] / l;
+      ux = ry * nz - rz * ny; uy = rz * nx - rx * nz; uz = rx * ny - ry * nx;
+    } else if (rec[c + 3] > 0.5) {                                 // a stray, far behind the shape
+      const d = AWAY + rec[a + 2] * unit, ro = rec[b] + Math.sin(s.t * 0.2 + rec[a] * 7) * 0.05, w = box[2], px = box[0] + (rec[a] + Math.sin(s.t * 0.13 + rec[a] * 9) * 0.012) * w, py = box[1] + (rec[a + 1] + Math.cos(s.t * 0.11 + rec[a + 1] * 9) * 0.012) * w;
+      rx = uy = Math.cos(ro); ry = Math.sin(ro); ux = -ry; rz = uz = 0.12; nx = 0; ny = 0.55; nz = -0.83; high *= (w * d) / s.f; dim = rec[b + 1]; X = ((px - s.w / 2) * d) / s.f; Y = ((s.hz - py) * d) / s.f; Z = d; return;
+    } else {                                                       // a stray, going round and round
+      const th = rec[a] + s.t * rec[c + 2], co = Math.cos(th), si = Math.sin(th), e = rec[b]; x = co * rec[a + 1]; y = rec[a + 2] + Math.sin(s.t * 0.4 + rec[a] * 3) * 0.012; z = si * rec[a + 1] * e; dim = rec[b + 1];
+      rx = -si; ry = 0.12 * Math.cos(s.t * 0.4 + rec[a] * 3); rz = co * e; let l = Math.hypot(rx, ry, rz) * (rx < 0 ? -1 : 1); rx /= l; ry /= l; rz /= l;
+      l = Math.hypot(ry * rx, 1, 0.25); ux = (-ry * rx) / l; uy = 1 / l; uz = 0.25 / l; nx = ry * uz - rz * uy; ny = rz * ux - rx * uz; nz = rx * uy - ry * ux; l = Math.hypot(nx, ny, nz) * (nz > 0 ? -1 : 1); nx /= l; ny /= l; nz /= l;
+    }
+    spin(x, y, z, o); x = tx; y = ty; z = tz; spin(rx, ry, rz, o); rx = tx; ry = ty; rz = tz; spin(nx, ny, nz, o); nx = tx; ny = ty; nz = tz;
+    if (o) {
+      if (kind === 2) high *= ramp(0.34, 0.10, nz); else if (nz > 0) { nx = -nx; ny = -ny; nz = -nz; }
+      ux = ry * nz - rz * ny; uy = rz * nx - rx * nz; uz = rx * ny - ry * nx; y -= ((z * (box[1] - s.hz)) / s.f) * 0.90;          // seen from above it would point steeply down, so it's levelled a little
+    } else { spin(ux, uy, uz, 0); ux = tx; uy = ty; uz = tz; if (f === MAC) y -= (z * (box[1] - s.hz)) / s.f; }                       // the Mac is seen from the same height wherever it is on the screen
+    high *= unit; X = ((box[0] - s.w / 2) * AWAY) / s.f + x * unit; Y = ((s.hz - box[1]) * AWAY) / s.f + y * unit; Z = AWAY + z * unit;
   }
-  // the found one is the last bubble: the same four corners, drawn with everyone else skipped
-  function lone(n) { gl.uniform1i(fish.at.uLast, 0); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, 1); gl.uniform1i(fish.at.uLast, n); }
+
+  /** Bubble i at this moment: its place in the shape it belongs to, plus whatever is left of the way there. */
+  function look(i) {
+    const c = crew, T = c.T[i], k = (s.t - c.t0[i]) / T; place(c.goal[i], i, k < 1 ? c.t0[i] + T : s.t); wide = tex.wide[says]; tall = tex.tall[says]; ink = 1; if (k >= 1) return;
+    const j = i * 3, w = i * WAS, o = c.was, a = 1 - k * k * k * (10 + k * (6 * k - 15)), v = T * k * (1 - k * k * (6 + k * (3 * k - 8))), b = 16 * k * k * (1 - k) * (1 - k), e = k * k * (3 - 2 * k), p = 1 - e;
+    X += c.gap[j] * a + c.go[j] * v + c.bow[j] * b; Y += c.gap[j + 1] * a + c.go[j + 1] * v + c.bow[j + 1] * b; Z += c.gap[j + 2] * a + c.go[j + 2] * v + c.bow[j + 2] * b;
+    const swing = Math.max(0, -(o[w] * rx + o[w + 1] * ry + o[w + 2] * rz)) * 4 * e * p;                                            // the other way round: it wheels about instead of folding up
+    rx = o[w] * p + rx * e + o[w + 3] * swing; ry = o[w + 1] * p + ry * e + o[w + 4] * swing; rz = o[w + 2] * p + rz * e + o[w + 5] * swing + 1e-4; let l = Math.hypot(rx, ry, rz); rx /= l; ry /= l; rz /= l;
+    ux = o[w + 3] * p + ux * e - o[w] * swing; uy = o[w + 4] * p + uy * e - o[w + 1] * swing + 1e-4; uz = o[w + 5] * p + uz * e - o[w + 2] * swing; l = Math.hypot(ux, uy, uz); ux /= l; uy /= l; uz /= l;
+    nx = o[w + 6] * p + nx * e; ny = o[w + 7] * p + ny * e + 1e-4; nz = o[w + 8] * p + nz * e; l = Math.hypot(nx, ny, nz); nx /= l; ny /= l; nz /= l;
+    high = o[w + 9] * p + high * e; dim = o[w + 11] * p + dim * e; wide = o[w + 14] * p + wide * e; tall = o[w + 15] * p + tall * e; solid = Math.max(o[w + 12] * (1 - ramp(0, 0.12, e)), solid * ramp(0.85, 1, e));
+    const had = o[w + 10]; if (had < 1.5 && tint < 1.5) tint = had * p + tint * e;
+    else {                                                         // the eye, and the dark under the skin, are only that in the whale itself
+      const there = tint > 1.5, in2 = there ? e : p, odd = there ? tint : had; tint = in2 > 0.94 ? odd : Math.min(1, there ? had : tint); if (odd > 2.5 && in2 <= 0.94) dim *= 1 - ramp(0.45, 0.9, in2);
+    }
+    if (o[w + 13] !== says) { if (e < 0.5) { says = o[w + 13]; ink = o[w + 16] * (1 - 2 * e); } else ink = 2 * e - 1; }                 // new words for its new place, changed while they can't be read
+  }
+
+  /** Bubble i leaves for shape f. */
+  function setOff(i, f) {
+    const c = crew, j = i * 3, w = i * WAS, o = c.was, k = (s.t - c.t0[i]) / c.T[i], luck = c.luck[i]; look(i); const x = X, y = Y, z = Z; let vx = 0, vy = 0, vz = 0;
+    if (k < 1) {                                                   // it was still on its way: it keeps its speed
+      const T = c.T[i], a = (-30 * k * k * (1 - k) * (1 - k)) / T, v = 1 - k * k * (18 + k * (15 * k - 32)), b = (32 * k * (1 - k) * (1 - 2 * k)) / T;
+      vx = c.gap[j] * a + c.go[j] * v + c.bow[j] * b; vy = c.gap[j + 1] * a + c.go[j + 1] * v + c.bow[j + 1] * b; vz = c.gap[j + 2] * a + c.go[j + 2] * v + c.bow[j + 2] * b;
+    }
+    o[w] = rx; o[w + 1] = ry; o[w + 2] = rz; o[w + 3] = ux; o[w + 4] = uy; o[w + 5] = uz; o[w + 6] = nx; o[w + 7] = ny; o[w + 8] = nz; o[w + 9] = high; o[w + 10] = tint; o[w + 11] = dim; o[w + 12] = solid; o[w + 13] = says; o[w + 14] = wide; o[w + 15] = tall; o[w + 16] = ink;
+    place(f, i, s.t); const unit = AWAY / s.f, far = Math.hypot(x - X, y - Y) / unit, most = 0.95 * Math.max(s.w, s.h), T = TAKES[f] + (c.goal[i] === DRIFT ? 0.6 : 0) + 0.35 * luck + 0.4 * Math.min(1, far / s.w);
+    place(f, i, s.t + T); let dx = x - X, dy = y - Y, dz = z - Z;
+    if (far > most) {                                              // it was nowhere near the screen: it comes in from just outside, one of a loose crowd
+      const px = s.w / 2 + X / unit, py = s.hz - Y / unit, edge = 90, out = (d, p, size) => (Math.abs(d) < 1e-6 ? 9 : ((d > 0 ? size + edge : -edge) - p) / d), q = Math.max(0.02, Math.min(most / far, out(dx / unit, px, s.w), out(-dy / unit, py, s.h)));
+      dx = dx * q + (((luck * 7.31) % 1) - 0.5) * s.w * 0.4 * unit; dy = dy * q + ((luck * 13.7) % 1) * Math.sign(dy) * s.h * 0.25 * unit; dz *= q; vx = vy = vz = 0; o[w + 9] = high; o[w + 11] = o[w + 12] = 0;
+    }
+    const l = Math.hypot(dx, dy), some = Math.min(1, l / 8), rush = Math.min(1, (900 * unit) / (Math.hypot(vx, vy) || 1));
+    c.goal[i] = f; c.t0[i] = s.t; c.T[i] = T; c.gap[j] = dx; c.gap[j + 1] = dy; c.gap[j + 2] = dz; c.go[j] = vx * rush; c.go[j + 1] = vy * rush; c.go[j + 2] = vz * rush;
+    c.bow[j] = dy * 0.16 + (((luck * 3.77) % 1) - 0.5) * 1.3 * some; c.bow[j + 1] = -dx * 0.16 + (((luck * 9.13) % 1) - 0.5) * 1.3 * some; c.bow[j + 2] = -(0.3 + Math.min(2.4, l * 0.15)) * (0.35 + luck) * some;
+  }
+
+  /** From now on the shoal should be shape f. Whoever is first in line sets off first. */
+  function head(f, still) {
+    const c = crew, n = c.n, from = s.goal; s.lag = s.box[from] && s.box[f] ? s.box[f].slice(0, 3).map((v, i) => Math.max(-s.h, Math.min(s.h, s.glow[i] - v))) : [0, 0, 0]; s.goal = f; s.since = s.t; s.hurry = f === WINDOW && from > WINDOW && from !== DRIFT;      // coming back up, the window is still there
+    if (from === WINDOW && f < WINDOW && s.shown >= 1) s.shown = 0;                       // the bubbles' backs look exactly like it
+    if (from === WINDOW && f > WINDOW && s.shown >= 1) c.over.fill(0);                    // they leave from behind it
+    if (still) { c.goal.fill(f); c.t0.fill(-99); c.over.fill(f === WINDOW ? 1 : 0); s.found = f === LENS ? 1 : 0; s.night = f === HOME ? 1 : 0; s.shown = f >= WINDOW ? 1 : 0; s.lag.fill(0); return; }
+    const wait = from === DRIFT ? 1.4 : WAIT[f], row = WINDOW * 3 * n * 4 + 1;
+    for (let i = 0; i < n; i++) {
+      if (c.goal[i] === f) continue; let o;
+      if (f === WINDOW || from === WINDOW && f < WINDOW) o = crowd.rec[row + i * 4];                                                 // the top row first
+      else if (f === MAC) { place(f, i, s.t); o = 0.52 - (s.hz - (s.f * Y) / Z - s.box[f][1]) / s.box[f][2]; }                        // from the keys up
+      else if (f === WHALE || f === HOME) { place(f, i, s.t); o = 0.5 + ((s.f * X) / Z + s.w / 2 - s.box[f][0]) / s.box[f][2]; }        // from the head back
+      else { look(i); o = ((s.f * X) / Z) / s.w + 0.5; }                                                                             // like a current, from left to right
+      c.when[i] = s.t + wait * (0.75 * Math.max(0, Math.min(1, o)) + 0.25 * c.luck[i]);
+    }
+  }
+
+  /** One frame of it. Whoever can be seen ends up in `out`, the furthest first. */
+  function swim(dt) {
+    const c = crew, n = c.n, line = s.line - scrollY, h = s.hand, reach = Math.min(130, s.w * 0.16), soft = towards(dt, 4.5), cuts = s.w < 700 ? 9 : CUTS, depth = 15 / cuts, keep = s.keep; let m = 0, left = 0;
+    for (let o = 0; o < 8; o += 4) { const yaw = s.turn[0] + (o ? 0.46 : 0), pitch = s.turn[1] + (o ? 0.03 : 0); lean[o] = Math.cos(yaw); lean[o + 1] = Math.sin(yaw); lean[o + 2] = Math.cos(pitch); lean[o + 3] = Math.sin(pitch); }
+    first.fill(0);
+    for (let i = 0; i < n; i++) {
+      if (c.goal[i] !== s.goal && s.t >= c.when[i]) setOff(i, s.goal);
+      const j = i * 3, brick = c.goal[i] === WINDOW, there = s.t >= c.t0[i] + c.T[i]; if (brick && there && s.shown >= 1) { c.over[i] = 1; continue; }                                                          // right behind the window itself
+      look(i);
+      if (brick) {
+        if (cellW > 0 && s.goal === WINDOW && tex.pic) { c.over[i] = Math.max(c.over[i], ramp(0, FLIP, s.t - Math.max(s.since + TURNS + 0.45 * cellY + 0.05 * cellX + 0.05 * c.luck[i], c.t0[i] + c.T[i]))); if (c.over[i] < 1) left++; }
+      } else if (c.over[i] > 0) c.over[i] = Math.max(0, c.over[i] - dt / 0.4);
+      let sx = s.w / 2 + (s.f * X) / Z, sy = s.hz - (s.f * Y) / Z, gx = 0, gy = 0, gz = 0; const p = c.push;
+      if (h.z > 0.003 && !brick) { const ox = sx - h.x, oy = sy - h.y, l = Math.hypot(ox, oy), near = Math.exp(-(l * l) / (reach * reach)) * h.z; if (near > 0.002) { gx = (ox / (l + 1)) * near * reach * 0.6; gy = (oy / (l + 1)) * near * reach * 0.6; gz = near * 1.6 * c.luck[i]; } }
+      if (gx || gy || p[j] || p[j + 1]) {                          // a hand in the water: they drift out of its way, and back
+        p[j] += (gx - p[j]) * soft; p[j + 1] += (gy - p[j + 1]) * soft; p[j + 2] += (gz - p[j + 2]) * soft; if (!gx && Math.abs(p[j]) + Math.abs(p[j + 1]) < 0.03) p[j] = p[j + 1] = p[j + 2] = 0;
+        sx += p[j]; sy += p[j + 1]; X += (p[j] * Z) / s.f; Y -= (p[j + 1] * Z) / s.f; Z -= p[j + 2];
+      }
+      const hh = (high * 0.5 * s.f) / Z, ww = (hh * wide) / tall; if (dim < 0.01 || high < 0.002 || Z < 0.8 || sx + ww < -20 || sx - ww > s.w + 20 || sy + hh < Math.max(-20, line - 14) || sy - hh > s.h + 20) continue;
+      if (c.over[i] < 0.5) for (let r = 0; r < keep.length; r += 4) { const g = Math.max(keep[r] - sx - ww, keep[r + 1] - sy - hh, sx - ww - keep[r + 2], sy - hh - keep[r + 3]); if (g < 34) dim *= 1 - (r ? 1 : s.words) * (1 - ramp(-8, 34, g)); }
+      dim *= s.veil; if (dim < 0.01) continue;
+      const q = m * EACH, face = tint < 2.5, skin = solid > 0.02 && c.over[i] < 0.5, cut = Math.max(0, Math.min(cuts - 1, Math.floor((AWAY + 8 - Z - (!face && skin ? 0.9 : 0)) / depth)));
+      raw[q] = X; raw[q + 1] = Y; raw[q + 2] = Z; raw[q + 3] = high; raw[q + 4] = rx; raw[q + 5] = ry; raw[q + 6] = rz; raw[q + 7] = tint; raw[q + 8] = ux; raw[q + 9] = uy; raw[q + 10] = uz; raw[q + 11] = dim; raw[q + 12] = nx; raw[q + 13] = ny; raw[q + 14] = nz; raw[q + 15] = c.over[i];
+      raw[q + 16] = says; raw[q + 17] = wide; raw[q + 18] = tall; raw[q + 19] = ink; raw[q + 20] = cellX; raw[q + 21] = cellY; raw[q + 22] = cellW; raw[q + 23] = skin ? solid : 0; raw[q + 24] = 0; raw[q + 25] = shift;
+      c.cut[m++] = cut * 2 + (face ? 1 : 0); if (skin) first[cut * 2 + 1]++; if (face) first[cut * 2 + 2]++;
+    }
+    // nearest last, a slice at a time, and in each slice the dark layers under the bubbles first
+    for (let i = 1; i <= CUTS * 2; i++) first[i] += first[i - 1]; lot = first[CUTS * 2];
+    for (let i = 0; i < m; i++) {
+      const q = i * EACH, cut = c.cut[i] & ~1; if (raw[q + 23] > 0) { const d = first[cut]++ * EACH; for (let k = 0; k < EACH; k++) out[d + k] = raw[q + k]; out[d + 11] *= raw[q + 23]; out[d + 23] = 1; }
+      if (c.cut[i] & 1) { const d = first[cut + 1]++ * EACH; for (let k = 0; k < EACH; k++) out[d + k] = raw[q + k]; out[d + 23] = 0; }
+    }
+    s.left = left; if (s.found > 0 && s.box[LENS]) found(ramp(0, 1, s.found));
+  }
+  /** The one that was found, in the glass: out of the distance, straight at you. */
+  function found(e) {
+    const box = s.box[LENS], unit = (box[2] * AWAY) / s.f, near = 2.6 - 1.6 * e, d = lot++ * EACH; spin(-0.10, 0.11, -0.05, 0);
+    out[d] = (((box[0] - s.w / 2) * AWAY) / s.f + tx * unit) * near; out[d + 1] = (((s.hz - box[1]) * AWAY) / s.f + ty * unit) * near; out[d + 2] = (AWAY + tz * unit) * near; out[d + 3] = 0.175 * unit * ramp(0, 0.35, e);
+    spin(1, 0, 0, 0); out[d + 4] = tx; out[d + 5] = ty; out[d + 6] = tz; out[d + 7] = 0; spin(0, 1, 0, 0); out[d + 8] = tx; out[d + 9] = ty; out[d + 10] = tz; out[d + 11] = 1; out[d + 12] = 0; out[d + 13] = 0.35; out[d + 14] = -0.94; out[d + 15] = 0;
+    const m = TALK.indexOf(FOUND); out[d + 16] = m; out[d + 17] = tex.wide[m]; out[d + 18] = tex.tall[m]; out[d + 19] = 1; out[d + 20] = out[d + 21] = out[d + 22] = out[d + 23] = out[d + 25] = 0; out[d + 24] = e;
+  }
+  function shoal(cy) {
+    const set = use(fish, cy), w = s.win; set("uWin", w[0], w[1], w[2], w[3]); set("uView", ...s.view); set("uAway", AWAY); set("uNight", s.night);
+    gl.bindVertexArray(school.shape); gl.bindBuffer(gl.ARRAY_BUFFER, school.list); gl.bufferData(gl.ARRAY_BUFFER, out, gl.DYNAMIC_DRAW, 0, lot * EACH); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, lot); gl.bindVertexArray(flat);
+  }
 
   /* ---------- time ---------- */
   let pace = 16, frames = 0, before = 0, seen = "";
@@ -690,32 +762,41 @@ void main(){
     if (s.q <= 0.5) return;
     before = pace; s.q = Math.max(0.5, s.q * 0.6); frames = 0; pace = 16; size();
   }
+  const GLOW = [1, 1, 1, 1, 1, 0.7, 1, 0, 0.4];                    // how much light there is behind each shape
   function frame(now) {
     requestAnimationFrame(frame);
     if (!ready || document.hidden) { s.last = now; return; }
     const raw = Math.max(0, now - s.last), dt = Math.min(raw, 50) / 1000, still = calm.matches; s.last = now;
-    const view = still ? [scrollY, s.line, s.total, canvas.width, canvas.height].join() : "";
-    if (still) { s.rise = 999; s.born = s.veil = 1; s.k = s.pose ? Math.round(s.pose(scrollY).k) : 0; if (s.seen) s.seen(s.k, !!tex.pic); if (view !== seen) draw(); seen = view; return; }     // with motion turned off, only when something changed
-    s.t += dt; s.flow += dt * 0.22; s.rise += dt * (18 + s.rise * 1.1);
+    if (s.tick) s.tick(dt);                                        // the page moves first and the sea follows in the same frame, so the two never drift apart
+    const at = s.pose(); s.f = F(); s.box = at.box; s.win = at.win; s.view = at.view; s.keep = at.keep; s.words = at.words;
+    if (still) {                                                   // with motion turned off, only when something changed
+      s.rise = 999; s.veil = 1; if (at.goal !== s.goal) head(at.goal, true); if (s.seen) s.seen(s.shown);
+      const view = [scrollY, s.line, s.total, canvas.width, canvas.height, s.goal, !!tex.pic].join(); if (view !== seen) { light(1); swim(0); draw(); } seen = view; return;
+    }
+    s.t += dt; s.sea += dt * 0.8; s.flow += dt * 0.17; s.rise += dt * (13 + s.rise * 0.9);
     const p = s.ptr, cy = cam();
     if (p.py > s.hz + 4 && cy > 0 && p.py < s.line - scrollY) {
-      const d = Math.min(60, (F() * cy) / (p.py - s.hz)), ease = 1 - Math.exp(-dt * 7);
+      const d = Math.min(60, (F() * cy) / (p.py - s.hz)), ease = towards(dt, 5);
       p.x += (((p.px - s.w / 2) * d) / F() + s.cx - p.x) * ease; p.d += (d - p.d) * ease;
     } else p.want = 0;
-    p.z += (p.want - p.z) * (1 - Math.exp(-dt * 4)); p.want *= Math.exp(-dt * 1.4);
-    s.cx += ((p.px < 0 ? 0 : (p.px / s.w - 0.5) * 0.9) - s.cx) * (1 - Math.exp(-dt * 2));
-    if (s.pose && s.line - scrollY < s.h) {
-      const want = s.pose(scrollY).k; if (want > 6 !== s.k > 6 && s.k > 5) { s.k = want > 6 ? 6.0001 : 6; s.veil = 0; }                  // the Mac and the last whale never meet: one goes, the other comes
-      s.born = Math.min(1, s.born + dt / 2.6); if (want > 0.3) s.born = 1;
-      if (Math.abs(want - s.k) > 1.4) { s.k = want > s.k ? Math.ceil(want) - 1 : Math.floor(want) + 1; s.veil = 0; }           // a jump far down the page: don't run through every shape on the way
-      s.k += (want - s.k) * (1 - Math.exp(-dt * 7)); if (Math.abs(want - s.k) < 0.0005) s.k = want;
-      s.veil = Math.min(1, s.veil + dt / 0.35);
-      if (s.seen) s.seen(s.k, !!tex.pic);
-    }
-    const h = s.hand, on = p.px >= 0 && p.py > s.line - scrollY, ease = 1 - Math.exp(-dt * 9), quick = on ? Math.min(1, Math.hypot(p.px - h.x, p.py - h.y) / 60) : 0;
-    if (on && h.x < 0) { h.x = p.px; h.y = p.py; } h.x += (p.px - h.x) * ease; h.y += (p.py - h.y) * ease; h.z += ((on ? 0.35 + quick * 0.9 : 0) * s.stir - h.z) * (1 - Math.exp(-dt * 5)); s.stir *= Math.exp(-dt * 0.55);
-    const lean = on ? [(p.px / s.w - 0.5) * 0.30, (p.py / s.h - 0.5) * 0.16] : [0, 0]; s.turn = s.turn.map((v, i) => v + (lean[i] + (i ? 0 : 0.07 * Math.sin(s.t * 0.35)) - v) * (1 - Math.exp(-dt * 2.2)));
+    p.z += (p.want - p.z) * towards(dt, 3); p.want *= Math.exp(-dt * 1.4);
+    s.cx += ((p.px < 0 ? 0 : (p.px / s.w - 0.5) * 0.9) - s.cx) * towards(dt, 1.6);
+    const h = s.hand, on = p.px >= 0 && p.py > s.line - scrollY, ease = towards(dt, 7), quick = on ? Math.min(1, Math.hypot(p.px - h.x, p.py - h.y) / 60) : 0;
+    if (on && h.x < 0) { h.x = p.px; h.y = p.py; } h.x += (p.px - h.x) * ease; h.y += (p.py - h.y) * ease; h.z += ((on ? 0.35 + quick * 0.9 : 0) * s.stir - h.z) * towards(dt, 3); s.stir *= Math.exp(-dt * 0.55);
+    const to = on ? [(p.px / s.w - 0.5) * 0.30, (p.py / s.h - 0.5) * 0.16] : [0, 0]; s.turn = s.turn.map((v, i) => v + (to[i] + (i ? 0 : 0.07 * Math.sin(s.t * 0.35)) - v) * towards(dt, 1.8));
+    if (s.line - scrollY < s.h) {
+      if (at.goal !== s.goal) head(at.goal, s.goal === DRIFT && at.goal !== WHALE);                                           // opened further down the page: everyone is there already
+      s.veil = Math.min(1, s.veil + dt / 0.9); s.night += ((s.goal === HOME ? 1 : 0) - s.night) * towards(dt, 2);
+      s.found = Math.max(0, Math.min(1, s.found + (s.goal === LENS && s.t > s.since + 1.45 ? dt / 1.2 : -dt / 0.35)));
+      // the window itself takes over once every bubble has turned; until the picture is here, it simply fades in
+      const exact = !!tex.pic && !s.hurry && s.goal === WINDOW, done = s.goal === MAC || s.goal === HOME || s.goal === WINDOW && (s.hurry || (exact ? !s.left && s.t > s.since + TURNS : s.t > s.since + 2.2));
+      s.shown = Math.max(0, Math.min(1, s.shown + (done ? dt / (exact ? 0.12 : 0.45) : -dt / 0.4))); if (s.seen) s.seen(s.shown);
+      light(towards(dt, 2)); swim(dt);
+    } else lot = 0;
     seen = ""; draw(); adapt(raw);
+  }
+  function light(ease) {
+    const b = s.box[s.goal], g = s.glow; if (!b) return; for (let i = 0; i < 3; i++) { s.lag[i] *= 1 - ease; g[i] = b[i] + s.lag[i]; } g[3] += (GLOW[s.goal] - g[3]) * ease;
   }
 
   canvas.addEventListener("webglcontextlost", (e) => { e.preventDefault(); ready = false; });
@@ -728,14 +809,17 @@ void main(){
   /* ---------- for the page ---------- */
   return {
     /** Where things are on the page, in CSS pixels: horizon, waterline, depth, the sun (right of the middle, above the horizon), the box the seabed keeps clear, and
-        pose(scroll): which shape the shoal is in (0 whale, 5 window, 6 Mac, 7 whale), where each goes on the screen, and the window's own place. */
+        three functions of the page's own: tick(seconds) moves the page along, pose() says which shape the shoal should be and where each one goes on the
+        screen just now, and seen(share) hears how much of the window itself should show. */
     layout(o) { Object.assign(s, o); size(); if (ready) settle(); },
     /** What the bubbles show when they turn over. Returns nothing; until it's here they simply fade into the window. */
     picture(p) { picture = p; if (ready) hang(); },
+    /** Someone wants to use the window now, so don't make them wait for the bubbles. */
+    hurry() { s.hurry = true; },
     /** A drop in the water, at a point on the screen. */
     drop(px, py, amp) {
       const cy = cam(); if (calm.matches || cy <= 0 || py <= s.hz + 6 || py > s.line - scrollY) return;
-      const d = Math.min(50, (F() * cy) / (py - s.hz)); s.rip.set([((px - s.w / 2) * d) / F() + s.cx, d, s.t, amp], (s.nextRip++ % 8) * 4);
+      const d = Math.min(50, (F() * cy) / (py - s.hz)); s.rip.set([((px - s.w / 2) * d) / F() + s.cx, d, s.sea, amp], (s.nextRip++ % 8) * 4);
     },
     start() { size(); build(); s.last = performance.now(); requestAnimationFrame(frame); },
   };

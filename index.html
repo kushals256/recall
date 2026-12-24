@@ -12,7 +12,7 @@
 <meta property="og:url" content="https://kushals256.github.io/recall/">
 <meta property="og:title" content="Find anything anyone ever sent you.">
 <meta property="og:description" content="Recall is a Mac app that searches all of your WhatsApp. Search runs entirely on your Mac.">
-<meta property="og:image" content="https://kushals256.github.io/recall/assets/share.jpg?v=3">
+<meta property="og:image" content="https://kushals256.github.io/recall/assets/share.jpg?v=4">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="A whale made of chat bubbles swims under a sea of more chat bubbles at sunrise. Above it, the words: Find anything anyone ever sent you.">
@@ -20,10 +20,10 @@
 <link rel="preload" href="assets/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Raise the number after ?v= whenever these files change, so nobody gets a new page with old files. -->
-<link rel="stylesheet" href="assets/site.css?v=3">
+<link rel="stylesheet" href="assets/site.css?v=4">
 <script>document.documentElement.classList.add("js","deep")</script>
-<script defer src="assets/sea.js?v=3"></script>
-<script defer src="assets/site.js?v=3"></script>
+<script defer src="assets/sea.js?v=4"></script>
+<script defer src="assets/site.js?v=4"></script>
 </head>
 <body id="top">
 <a class="skip" href="#main">Skip to content</a>
@@ -57,60 +57,71 @@
       <div class="parts" id="parts">
         <article class="on">
           <h2>Search</h2>
-          <div class="fold"><div>
-            <p>Type a few words, spelled however you like, and Recall finds the message. Option and Space opens it over any app.</p>
-            <dl>
-              <div><dt>Spelling and language</dt><dd>Words match by how they start, how they sound and what they mean, in any language you chat in.</dd></div>
-              <div><dt>Photos and documents</dt><dd>It reads the words in photos, scans, PDFs, Word, Excel and PowerPoint. Voice notes aren’t covered yet.</dd></div>
-            </dl>
-          </div></div>
+          <div class="fold"><dl class="chat">
+            <dt>I only remember a word or two</dt>
+            <dd>That’s enough, spelled however you like. I go by how words start, how they sound and what they mean, in any&nbsp;language.</dd>
+            <dt>What if it was in a photo?</dt>
+            <dd>I read those too, and scans, PDFs and Office files. Voice notes, not&nbsp;yet.</dd>
+          </dl></div>
         </article>
         <article>
           <h2>Ask</h2>
-          <div class="fold"><div>
-            <p>Ask a question in plain words and get a short answer, with the messages it came from.</p>
-            <dl>
-              <div><dt>Your choice of AI</dt><dd>One that runs free on your Mac, with Ollama or LM Studio, or your own key for OpenAI, Anthropic, Gemini and others.</dd></div>
-              <div><dt>Other AI apps</dt><dd>With Pro, Claude Desktop and other apps that support MCP can search your chats too.</dd></div>
-            </dl>
-          </div></div>
+          <div class="fold"><dl class="chat">
+            <dt>Can I just ask you something?</dt>
+            <dd>Go ahead. You get a short answer, with the messages it came&nbsp;from.</dd>
+            <dt>Which AI is that?</dt>
+            <dd>Your pick. One that runs free on your Mac, with Ollama or LM Studio, or your own key for OpenAI, Anthropic, Gemini and&nbsp;others.</dd>
+          </dl></div>
         </article>
         <article>
           <h2>Vault</h2>
-          <div class="fold"><div>
-            <p>Passwords, codes, links, amounts and phone numbers people sent you, in one list, ready to copy.</p>
-            <dl>
-              <div><dt>Passwords</dt><dd>Masked until you ask to see one. After you copy it, it clears from the clipboard.</dd></div>
-              <div><dt>One-time codes</dt><dd>There while they’re fresh, gone after 15 minutes.</dd></div>
-            </dl>
-          </div></div>
+          <div class="fold"><dl class="chat">
+            <dt>People send me things I need later</dt>
+            <dd>I keep those in one list. Passwords, codes, links, amounts and phone numbers, ready to&nbsp;copy.</dd>
+            <dt>Even passwords? Is that safe?</dt>
+            <dd>They stay masked until you ask to see one. After you copy it, it clears from your&nbsp;clipboard.</dd>
+          </dl></div>
         </article>
         <article>
           <h2>Your year</h2>
-          <div class="fold"><div>
-            <p>A year of chats in numbers, with a picture of it to save or share.</p>
-            <dl>
-              <div><dt>What it counts</dt><dd>Who you talk to most, who replies fastest, your longest streak and your busiest day.</dd></div>
-              <div><dt>Names</dt><dd>Left off the picture unless you turn them on.</dd></div>
-            </dl>
-          </div></div>
+          <div class="fold"><dl class="chat">
+            <dt>Who do I talk to most?</dt>
+            <dd>I’ll count it up. Who replies fastest, your longest streak and your busiest day,&nbsp;too.</dd>
+            <dt>Can I post that?</dt>
+            <dd>There’s a picture to save or share. Names stay off it unless you turn them&nbsp;on.</dd>
+          </dl></div>
         </article>
       </div>
-    </div>
-  </section>
 
-  <section class="real" id="real" aria-label="The app">
-    <div class="tabs" id="tabs" role="group" aria-label="Which screen to show">
-      <button type="button" aria-pressed="true">Search</button>
-      <button type="button" aria-pressed="false">Ask</button>
-      <button type="button" aria-pressed="false">Vault</button>
-      <button type="button" aria-pressed="false">Your year</button>
-    </div>
-    <div class="window" id="window">
-      <img class="on" src="assets/app-search.webp" width="2320" height="1504" alt="Recall’s search screen. The words “wifi pasword” found a password, ready to copy, and six places it came up. The conversation it came from is on the right.">
-      <img src="assets/app-ask.webp" width="2320" height="1504" loading="lazy" alt="Recall’s Ask screen. A question about a wedding is answered in three sentences, each with a numbered source, and the three messages are listed below.">
-      <img src="assets/app-vault.webp" width="2320" height="1504" loading="lazy" alt="Recall’s Vault. A list of things people sent: a one-time code with the time it has left, phone numbers, amounts, a masked password and links, each with who sent it.">
-      <img src="assets/app-year.webp" width="2320" height="1504" loading="lazy" alt="Recall’s year screen: messages sent and received, longest streak, busiest day, peak hour, the people and groups you talk to most, and a card to save as an image.">
+      <div class="tour" id="tour">
+        <div class="tabs" id="tabs" role="group" aria-label="Which screen to show">
+          <button type="button" aria-pressed="true">Search</button>
+          <button type="button" aria-pressed="false">Ask</button>
+          <button type="button" aria-pressed="false">Vault</button>
+          <button type="button" aria-pressed="false">Your year</button>
+        </div>
+        <div class="window" id="window">
+          <div class="pane" id="pane">
+            <div class="in">
+              <img class="on" src="assets/app-search.webp" width="2320" height="1504" alt="Recall’s search screen. The words “wifi pasword” found a password, ready to copy, and six places it came up. The conversation it came from is on the right.">
+              <img src="assets/app-ask.webp" width="2320" height="1504" loading="lazy" alt="Recall’s Ask screen. A question about a wedding is answered in three sentences, each with a numbered source, and the three messages are listed below.">
+              <img src="assets/app-vault.webp" width="2320" height="1504" loading="lazy" alt="Recall’s Vault. A list of things people sent: a one-time code with the time it has left, phone numbers, amounts, a masked password and links, each with who sent it.">
+              <img src="assets/app-year.webp" width="2320" height="1504" loading="lazy" alt="Recall’s year screen: messages sent and received, longest streak, busiest day, peak hour, the people and groups you talk to most, and a card to save as an image.">
+            </div>
+            <i class="spot" aria-hidden="true"></i>
+          </div>
+          <!-- What the camera goes close to. All in the pictures' own pixels (2320 x 1504): mark is what the gold frame goes round, see is
+               the corner to start from and how much to take in, slim is the same on a phone (slim-mark: a shorter frame there), side is where the words go. -->
+          <ol class="points" id="points">
+            <li data-on="0" data-mark="165 20 1418 124" data-see="70 0 1600" data-slim="145 0 760" data-slim-mark="165 20 720 124" data-side="below"><h3>Typos are fine</h3><p>You typed “pasword”, so I looked for “password” too. Press Option and Space, and I open over any&nbsp;app.</p></li>
+            <li data-on="0" data-mark="172 252 1403 236" data-see="70 110 1600" data-slim="150 0 760" data-slim-mark="172 252 716 236" data-side="below"><h3>The answer comes first</h3><p>A password, a code or an amount sits on top, ready to copy.</p></li>
+            <li data-on="0" data-mark="1640 802 542 224" data-see="860 420 1460" data-slim="1620 500 700" data-side="left"><h3>Back to the moment</h3><p>I open every result in its conversation, with what was said before and&nbsp;after.</p></li>
+            <li data-on="1" data-mark="176 330 1216 440" data-see="60 230 1500" data-slim="156 250 836" data-side="below"><h3>Every claim has its message</h3><p>The numbers take you to who said it, and when. This one was inside a&nbsp;PDF.</p></li>
+            <li data-on="2" data-mark="160 296 1212 114" data-see="60 170 1500" data-slim="140 130 700" data-slim-mark="160 296 660 114" data-side="below"><h3>Codes don’t pile up</h3><p>You can see how long each one has left. After 15 minutes it’s&nbsp;gone.</p></li>
+            <li data-on="3" data-mark="1464 152 800 1120" data-see="420 90 1900" data-slim="1440 132 848" data-side="left"><h3>A picture of your year</h3><p>I make it on your Mac, and nothing is&nbsp;uploaded.</p></li>
+          </ol>
+        </div>
+      </div>
     </div>
   </section>
 
