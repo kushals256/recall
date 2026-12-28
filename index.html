@@ -20,7 +20,7 @@
 <link rel="preload" href="assets/fraunces-latin-full-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <!-- Raise the number after ?v= whenever these files change, so nobody gets a new page with old files. -->
-<link rel="stylesheet" href="assets/site.css?v=5">
+<link rel="stylesheet" href="assets/site.css?v=6">
 <noscript><style>.hero{background:url(assets/surface.webp) center bottom / cover no-repeat}</style></noscript>
 <script defer src="assets/chats.js?v=5"></script>
 <script defer src="assets/sea.js?v=5"></script>
@@ -32,10 +32,13 @@
 <canvas id="sea" aria-hidden="true"></canvas>
 
 <header class="bar" id="bar">
-  <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="34" height="34"><span>Recall</span></a>
+  <div class="identity">
+    <a class="brand" href="#top"><img src="assets/icon.png" alt="" width="34" height="34"><span>Recall</span></a>
+    <p class="maker">A product by <a href="https://morrowcache.com/">morrowcache</a></p>
+  </div>
   <span class="when" aria-hidden="true"></span>
   <nav aria-label="Page">
-    <a href="#app">App tour</a>
+    <a href="#app"><span>App </span>tour</a>
     <a href="#private">Privacy</a>
     <a href="#pro">Pricing</a>
     <a href="#install">Setup</a>
@@ -306,7 +309,7 @@
       <div class="bub">Hi, it’s Arjun from the trek. Save my number</div>
     </div>
     <footer>
-      <p>Recall is independent, and not connected to WhatsApp or Meta. All chats on this page are made up.</p>
+      <p>Recall isn’t affiliated with WhatsApp or Meta. The chats on this page are fictional.</p>
       <p><a href="https://github.com/kushals256/recall/releases">Releases</a><a href="#top">Back to the surface ↑</a></p>
     </footer>
   </section>
