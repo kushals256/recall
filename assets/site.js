@@ -2,6 +2,28 @@
 (() => {
   const $ = (id) => document.getElementById(id), all = (s, el = document) => [...el.querySelectorAll(s)];
   const root = document.documentElement, sea = window.Sea, chats = window.CHATS, calm = matchMedia("(prefers-reduced-motion: reduce)");
+
+  // Keep real links for bookmarks and new tabs, but don't add a history entry per stop.
+  document.addEventListener("click", (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    const link = e.target.closest('a[href^="#"]');
+    const target = link && $(link.hash.slice(1));
+    if (!target) return;
+    e.preventDefault();
+    if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
+    target.focus({ preventScroll: true });
+    target.scrollIntoView({ block: "start" });
+  });
+
+  // Let the browser land on an old section link before cleaning up the address.
+  function clearSectionHash() {
+    if (location.hash && $(location.hash.slice(1))) {
+      history.replaceState(history.state, "", location.pathname + location.search);
+    }
+  }
+  addEventListener("pageshow", clearSectionHash);
+  addEventListener("hashchange", clearSectionHash);
+
   if (!chats) return;
   root.classList.add("js");
   if (!sea) root.classList.add("still");
