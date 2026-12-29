@@ -3,11 +3,13 @@
   const $ = id => document.getElementById(id);
   const all = (s, el = document) => [...el.querySelectorAll(s)];
   const root = document.documentElement;
-  const chats = window.CHATS || [];
+  const {chats, search} = window.sampleIndex || {chats:[], search:()=>[]};
   const isDark = () => root.classList.contains('dark');
-  const asset = name => 'assets/' + name + (isDark() ? '' : '-light') + '.webp?v=10';
+  const asset = name => 'assets/' + name + (isDark() ? '' : '-light') + '.webp?v=' + (name.startsWith('app-') ? 14 : 10);
   const esc = (t) => t.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
-  const art = name => '<img alt="" src="' + asset(name) + '" width="44" height="44">';
+  const art = name => ['paper','photo','money','key','bubble'].includes(name)
+    ? '<i class="object" aria-hidden="true" data-icon="'+name+'"></i>'
+    : '<img alt="" data-art="'+name+'" src="' + asset(name) + '" width="44" height="44">';
   root.classList.add("js");
 
   const mobile = document.querySelector('.mobile');
@@ -101,41 +103,6 @@
     observer.observe(key);
   } else loadKey();
 
-  /* ---------- search: the app's own rules, in miniature ----------
-     A word matches as typed (from its start), by how it sounds, or by a word that means the same. */
-  const SAME = [["password", "pwd", "passwd", "passcode"], ["wifi", "wlan"], ["otp", "code"], ["address", "location", "addr"], ["call", "phone", "ring"]];
-  const SKIP = new Set("what whats when where who which why how is are was were the a an my me i to for of in on at about did does do has have any tell can you please find send get it its this that with from and or".split(" "));
-  const sounds = (w) => {
-    if (/\d/.test(w)) return "";
-    w = w.replace(/ph/g, "f").replace(/ck/g, "k").replace(/ee|ii/g, "i").replace(/oo|uu/g, "u").replace(/w/g, "v").replace(/z/g, "j").replace(/q/g, "k").replace(/x/g, "ks").replace(/[^a-z]/g, "");
-    let out = "", prev = "";
-    [...w].forEach((c, i) => {
-      if ((c === "h" && i && !/[aeiou]/.test(w[i - 1])) || c === "a") return;
-      if (c === "y" && i === w.length - 1) c = "i";
-      if (c !== prev) out += prev = c;
-    });
-    return out.length > 2 ? out : "";                              // two letters sound like too much
-  };
-  const words = (t) => [...t.matchAll(/wi[- ]fi|[\p{L}\p{N}@_₹,]+/giu)].map((m) => {
-    const w = m[0].toLowerCase().replace(/^wi[- ]fi$/, "wifi").replace(/^₹|,/g, "");
-    return { at: m.index, end: m.index + m[0].length, w, s: sounds(w) };
-  });
-  const same = (a, b) => a.startsWith(b) || SAME.some((g) => g.includes(a) && g.includes(b));
-  const docs = chats.map((c) => ({ text: words(c.text), rest: words([c.who, c.chat, c.label, c.value, c.also].filter(Boolean).join(" ")) }));
-
-  function search(query) {
-    const every = words(query), q = every.filter((t) => !SKIP.has(t.w)), want = q.length ? q : every;
-    if (!want.length) return [];
-    const hit = (t, k) => same(t.w, k.w) || (k.s && t.s === k.s);
-    return docs.map((d, id) => {
-      const marks = []; let score = chats[id].thing ? 0.7 : 0;
-      for (const k of want) {
-        const here = d.text.filter((t) => hit(t, k));
-        if (here.length) { marks.push(...here); score += 1.2; } else if (d.rest.some((t) => hit(t, k))) score += 0.8; else return null;
-      }
-      return { id, marks, score: score - id * 0.002 };
-    }).filter(Boolean).sort((a, b) => b.score - a.score);
-  }
   function marked(text, marks) {
     let out = "", at = 0;
     for (const m of [...new Set(marks)].sort((a, b) => a.at - b.at)) { out += esc(text.slice(at, m.at)) + "<mark>" + esc(text.slice(m.at, m.end)) + "</mark>"; at = m.end; }
@@ -160,7 +127,7 @@
   let picks = [], pick = 0;
   function fill() {
     const text = pq.value.trim(); picks = text ? search(text).slice(0, 5) : recent;
-    label.textContent = text ? (picks.length ? 'Sample results' : 'No matches. Try “Goa” or “rent”.') : 'Recent in your Vault';
+    label.textContent = text ? (picks.length ? 'Sample results' : 'No matches. Try “Bali” or “rent”.') : 'Recent in your Vault';
     list.innerHTML = picks.map((r, i) => {
       const c = chats[r.id]; r.lifts = c.thing && (!text || !i);
       return `<li role="option" id="p${i}">` + (r.lifts
@@ -203,21 +170,69 @@
   const matches = document.querySelector('.matches');
   const detail = $('detail');
   const sheet = $('sheet');
-  const follow = matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference) and (prefers-reduced-transparency:no-preference)');
-  $('demo').addEventListener('pointermove',e => {
-    if (!follow.matches) return;
-    const box = $('demo').getBoundingClientRect();
-    $('demo').style.setProperty('--gleam',(e.clientX-box.left)+'px');
-  });
+  // Reuse the painted desktop inside the curved lip of the search window.
+  // The sampled area gets slightly smaller as the glass bends at its edge.
+  const hero = $('hero'), demo = $('demo');
+  function lens() {
+    const bg = hero.getBoundingClientRect(), box = demo.getBoundingClientRect();
+    const narrow = matchMedia('(max-width:600px)').matches;
+    const ratio = isDark() ? (narrow ? 589 : 1009)/822 : (narrow ? 1176 : 2048)/1642;
+    const width = Math.max(bg.width, bg.height*ratio);
+    const height = width/ratio;
+    const alignY = isDark() ? .28 : .36;
+    const scale = 1.075;
+    const x = (bg.width-width)/2 - (box.left-bg.left);
+    const y = (bg.height-height)*alignY - (box.top-bg.top);
+    const offset = (start, size) => Math.round(start*scale + size*(1-scale)/2)+'px';
+    demo.style.setProperty('--sample-size',Math.round(width*scale)+'px auto');
+    demo.style.setProperty('--sample-at',offset(x,box.width)+' '+offset(y,box.height));
+  }
+  const resize = new ResizeObserver(lens);
+  resize.observe(hero);
+  resize.observe(demo);
+  document.fonts.ready.then(lens);
+  // The preview and the large painting share their crop. Only fade the
+  // sharpening layer when the browser has to wait for it.
+  const preload = all('link[as=image]').find(link=>matchMedia(link.media).matches);
+  const reveal = () => hero.classList.remove('developing');
+  if (preload && !performance.getEntriesByName(preload.href).length && document.readyState!=='complete') {
+    hero.classList.add('developing');
+    preload.addEventListener('load',reveal,{once:true});
+    preload.addEventListener('error',reveal,{once:true});
+    addEventListener('load',reveal,{once:true});
+    matchMedia(preload.media).addEventListener('change',reveal,{once:true});
+  }
+
+  const follow = matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference)');
+  const opaque = matchMedia('(prefers-reduced-transparency:reduce)');
+  let shineFrame;
+  for (const surface of all('#demo,nav,.theme,.primary,.tries button,[role=tablist],#guide')) {
+    surface.addEventListener('pointermove',e => {
+      if (!follow.matches || opaque.matches || e.pointerType==='touch') return;
+      cancelAnimationFrame(shineFrame);
+      shineFrame = requestAnimationFrame(()=>{
+        const rect = surface.getBoundingClientRect();
+        surface.style.setProperty('--light-x',Math.round(e.clientX-rect.left)+'px');
+        surface.style.setProperty('--light-y',Math.round(e.clientY-rect.top)+'px');
+      });
+    });
+    surface.addEventListener('pointerleave',()=>{
+      cancelAnimationFrame(shineFrame);
+      surface.style.removeProperty('--light-x');
+      surface.style.removeProperty('--light-y');
+    });
+  }
   for (const dialog of all('dialog')) {
     dialog.querySelector('.dismiss').onclick = () => dialog.close();
     closesOutside(dialog);
   }
-  function show(content) {
+  const browse = detail.querySelector('.browse');
+  function show(content, browsing = false) {
+    browse.hidden = !browsing;
     detail.querySelector('.detail').innerHTML = content;
-    detail.showModal();
+    if (!detail.open) detail.showModal();
   }
-  function conversation(c, marks = []) {
+  function conversation(c, marks = [], browsing = false) {
     if (!c) return;
     const index = chats.indexOf(c);
     const sameChat = other => (other.chat || other.who) === (c.chat || c.who);
@@ -233,40 +248,69 @@
         <p class="match ${c.who?'incoming':'outgoing'}">${art(c.thing || 'bubble')}
           <small>${esc(c.who || 'You')} · ${esc(c.when)}</small>${marked(c.text,marks)}
         </p>${adjacent(c.after,following)}
-      </div>`);
+      </div>`,browsing);
   }
-  function run() {
+  let hits = [], viewed = 0;
+  function readMatch(i) {
+    if (!hits[i]) return;
+    viewed = i;
+    const {id,marks} = hits[i];
+    $('position').textContent = (i+1)+' of '+hits.length;
+    $('earlier').disabled = i===0;
+    $('later').disabled = i===hits.length-1;
+    conversation(chats[id],marks,true);
+    detail.scrollTop = 0;
+    if (document.activeElement === document.body) detail.querySelector('.dismiss').focus({preventScroll:true});
+  }
+  $('earlier').onclick = () => readMatch(viewed-1);
+  $('later').onclick = () => readMatch(viewed+1);
+  detail.onkeydown = e => {
+    if (browse.hidden || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key==='ArrowLeft' || e.key==='ArrowRight') {
+      e.preventDefault();
+      readMatch(viewed + (e.key==='ArrowLeft' ? -1 : 1));
+    }
+  };
+  detail.onclose = () => {
+    if (browse.hidden || detail.open || !matches.contains(document.activeElement)) return;
+    const row = matches.children[viewed];
+    row?.focus({preventScroll:true});
+    row?.scrollIntoView({block:'nearest',behavior:'instant'});
+  };
+  function run(initial = false) {
     const term = q.value.trim();
-    const hits = term ? search(term) : recent;
+    hits = term ? search(term) : recent;
     $('demo').classList.toggle('no-hits',!hits.length);
     $('clear').hidden = !q.value;
     $('count').textContent = !chats.length ? 'Sample chats unavailable' :
       term ? `Sample chats · ${hits.length} found` : 'Recent samples';
-    matches.innerHTML = hits.map(({id,marks}) => {
-      const c = chats[id];
-      return `<button class="hit" aria-haspopup="dialog">${art(c.thing || 'bubble')}
-        <span><span class="person">${esc(c.who || 'You')}<small>${esc(c.label || c.chat || 'Message')}</small></span>
-        <span class="snippet">${marked(c.text, marks)}</span></span>
-        <time>${esc(c.when)}</time><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></svg>
-      </button>`;
-    }).join('') || (chats.length
-      ? '<p class="empty">No matches. <button>Try “Goa”</button></p>'
-      : '<p class="empty">Couldn’t load the sample chats. <button>Reload</button></p>');
+    // Adopt the rendered rows, including the scroll surface, until the first edit.
+    if (!initial || term !== q.defaultValue || !chats.length) {
+      matches.innerHTML = hits.map(({id,marks}) => {
+        const c = chats[id];
+        return `<button class="hit" aria-haspopup="dialog">${art(c.thing || 'bubble')}
+          <span><span class="person">${esc(c.who || 'You')}<small>${esc(c.label || c.chat || 'Message')}</small></span>
+          <span class="snippet">${marked(c.text, marks)}</span></span>
+          <time>${esc(c.when)}</time><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 5v6a3 3 0 0 1-3 3H4m5-5-5 5 5 5"/></svg>
+        </button>`;
+      }).join('') || (chats.length
+        ? '<p class="empty">No matches. <button>Try “Bali”</button></p>'
+        : '<p class="empty">Couldn’t load the sample chats. <button>Reload</button></p>');
+    }
     matches.scrollTop = 0;
     if (!hits.length) matches.querySelector('button').onclick = () => {
       if (!chats.length) return location.reload();
-      sample('Goa');
+      sample('Bali');
       q.focus({preventScroll:true});
     };
     all('.hit',matches).forEach((button,i) => {
-      const {id,marks} = hits[i];
       button.tabIndex = i===0 ? 0:-1;
       button.onfocus = () => {
         const previous = matches.querySelector('[tabindex="0"]');
         if (previous) previous.tabIndex=-1;
         button.tabIndex=0;
       };
-      button.onclick = () => conversation(chats[id],marks);
+      button.onclick = () => readMatch(i);
       button.onkeydown = e => {
         if (e.key === 'Escape') return q.focus();
         if (!['ArrowUp','ArrowDown'].includes(e.key)) return;
@@ -280,13 +324,14 @@
   }
   function sample(word) {
     q.value = word;
+    matches.classList.add('changed');
     run();
   }
   function focusSearch() {
     q.focus();
     q.select();
   }
-  q.oninput = run;
+  q.oninput = () => {matches.classList.remove('changed');run();};
   q.onfocus = () => {
     if (document.querySelector('[data-example][aria-pressed="true"]')) q.select();
   };
@@ -310,8 +355,7 @@
   });
   all('[data-example]').forEach(b => b.onclick = () => sample(b.dataset.example));
   all('[data-story]').forEach(b => b.onclick = () => conversation(chats.find(c => c.story === b.dataset.story)));
-  sample('Goa');
-  $('demo').hidden = document.querySelector('.tries').hidden = false;
+  run(true);
 
   // The guide illustrates each step. It never opens settings or checks the user's Mac.
   const guide = $('guide');
@@ -446,7 +490,7 @@
       left:100*x/width+'%',top:100*y/height+'%',width:100*w/width+'%',height:100*h/height+'%'
     });
   }
-  // Leave full-resolution screenshots off the critical path until the tour approaches.
+  // Start preparing the first window as the tour enters the viewport.
   let tourReady = !('IntersectionObserver' in window);
   if (!tourReady) {
     const observer = new IntersectionObserver(entries => {
@@ -454,15 +498,22 @@
       tourReady = true;
       observer.disconnect();
       updateScreen();
-    }, {rootMargin:'100px'});
+    },{rootMargin:'100px'});
     observer.observe(views[0]);
+    addEventListener('scroll',() => {
+      if (tourReady || scrollY < 1 || navigator.connection?.saveData) return;
+      tourReady = true;
+      observer.disconnect();
+      updateScreen();
+    },{once:true,passive:true});
   }
-  function updateScreen() {
+  function updateScreen(view = active, retrying = false) {
     if (!tourReady) return;
-    const image = active.querySelector('img');
-    const frame = active.querySelector('.frame');
+    const image = view.querySelector('img');
+    const frame = view.querySelector('.frame');
     const src = asset('app-'+image.dataset.screen);
-    if (image.getAttribute('src')===src && !frame.classList.contains('failed')) return;
+    image.fetchPriority = view===active ? 'auto':'low';
+    if (image.getAttribute('src')===src && !retrying) return;
     frame.classList.remove('failed');
     frame.setAttribute('aria-busy','true');
     frame.querySelector('.retry')?.remove();
@@ -473,7 +524,7 @@
       const retry = document.createElement('button');
       retry.className='retry';
       retry.textContent='Preview unavailable · Retry';
-      retry.onclick = e => {e.stopPropagation(); updateScreen();};
+      retry.onclick = e => {e.stopPropagation(); updateScreen(view,true);};
       frame.append(retry);
     };
     image.src = src;
@@ -489,6 +540,15 @@
     b.onclick = () => zoomTo(detailButton === b ? null : b);
   });
   setupTabs(document.querySelector('.tabs'),i => { tourReady=true; selectView(i); });
+  for (const el of all('a[href="#app"],.tabs [role=tab]')) {
+    const prepare = () => {
+      if (navigator.connection?.saveData) return;
+      tourReady = true;
+      updateScreen($(el.getAttribute('aria-controls')) || active);
+    };
+    el.addEventListener('pointerenter', prepare);
+    el.addEventListener('focus', prepare);
+  }
   all('.frame').forEach(frame => frame.onclick = () => zoomTo(detailButton ? null : active.querySelector('[data-box]')));
   new ResizeObserver(() => { if (detailButton) zoomTo(detailButton); }).observe($('app'));
   selectView(0);
@@ -498,15 +558,21 @@
   const artwork = document.querySelector('.artwork');
   const credits = document.querySelector('.credits');
   theme.hidden = artwork.hidden = credits.hidden = false;
-  theme.onclick = () => {
+  function useTheme() {
     const dark = root.classList.toggle('dark');
     theme.setAttribute('aria-label',dark ? 'Switch to light mode' : 'Switch to dark mode');
     artwork.querySelector('span').textContent = dark ? 'The Olive Trees, 1889' : 'Cliff Walk at Pourville, 1882';
     document.querySelector('meta[name=theme-color]').content = dark ? '#161605':'#f5f4ed';
     all('img[data-art]').forEach(img => img.src = asset(img.dataset.art));
-    run();
+    // Keep the selected match, focus, and scroll offset when switching themes.
+    lens();
+    reveal();
     updateScreen();
     zoomTo(detailButton);
+  }
+  theme.onclick = () => {
+    if (document.startViewTransition && !reduced.matches && !opaque.matches) document.startViewTransition(useTheme);
+    else useTheme();
   };
   credits.onclick = artwork.onclick = () => show(`
     <p class="label">Artwork</p><h2 id="dialog-title">From the Mac app.</h2>
