@@ -23,16 +23,17 @@
 <link rel="preload" href="assets/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/olive-trees.webp" media="(width > 600px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/olive-trees-narrow.webp" media="(max-width:600px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/site.css?v=10">
+<link rel="stylesheet" href="assets/site.css?v=11">
+<link rel="stylesheet" href="assets/setup.css?v=11">
 <noscript><style>.switches,.quick,.shortcut-note,.inside [data-screen],.mobile,.skip,.sample-note,#answer button{display:none}</style></noscript>
 <script defer src="assets/chats.js?v=10"></script>
-<script defer src="assets/site.js?v=10"></script>
+<script defer src="assets/site.js?v=11"></script>
 </head>
 <body id="top">
   <a class="skip" href="#demo">Try a sample search</a>
   <header id="bar">
     <div class="brand">
-      <a href="#top" class="logo"><img alt="" src="assets/mark.webp">Recall</a>
+      <a href="#top" class="logo"><img alt="" width="58" height="58" src="assets/mark.webp">Recall</a>
       <a href="https://morrowcache.com/" class="maker">by <b>morrowcache</b></a>
     </div>
     <nav aria-label="Site" id="nav">
@@ -55,12 +56,12 @@
           <div class="finder">
             <div class="field">
               <label for="q"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.3" cy="10.3" r="6.9"/><path d="m15.5 15.5 5.3 5.3"/></svg></label>
-              <input id="q" value="Goa" type="text" aria-label="Search the sample chats" placeholder="Search sample chats" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="80" enterkeyhint="search">
+              <input id="q" aria-controls="results" value="Goa" type="text" aria-label="Search the sample chats" placeholder="Search sample chats" autocomplete="off" spellcheck="false" autocapitalize="off" maxlength="80" enterkeyhint="search">
               <button class="clear" id="clear" aria-label="Clear search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
               <button class="shortcut" title="Focus search" aria-label="Focus search"><kbd>⌘</kbd><kbd>K</kbd></button>
             </div>
-            <div class="matches" aria-label="Sample results" role="group"></div>
-            <div class="demo-foot"><span id="count" role="status">Sample chats</span><span><kbd>↑</kbd><kbd>↓</kbd> Move <kbd>↵</kbd> Open</span></div>
+            <div id="results" class="matches" aria-label="Sample results" role="group"></div>
+            <div class="demo-foot"><span id="count" role="status">Sample chats</span><span><span class="move-hint"><kbd>↑</kbd> <kbd>↓</kbd> Move</span> <kbd>↵</kbd> Open</span></div>
           </div>
         </div>
         <div class="tries" hidden aria-label="Sample searches">
@@ -81,75 +82,76 @@
     <section class="tour content" id="app" aria-label="App tour with sample chats">
       <div class="section-head">
         <div><p class="label">App tour</p><h2>Inside Recall.</h2></div>
-      <div class="tabs switches" role="group" aria-label="Choose a screen">
-        <button type="button" aria-pressed="true" aria-controls="view-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.75"/><path d="m15 15 6 6"/></svg>Search</button>
-        <button type="button" aria-pressed="false" aria-controls="view-ask"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM19 2V8M16 5H22"/></svg>Ask</button>
-        <button type="button" aria-pressed="false" aria-controls="view-vault"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 15v2"/></svg>Vault</button>
-        <button type="button" aria-pressed="false" aria-controls="view-year"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20V13M12 20V4M19 20V9"/></svg>Your Year</button>
+      <div class="tabs switches" role="tablist" aria-label="Choose a screen">
+        <button type="button" aria-selected="true" role="tab" aria-controls="view-search"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="6.75"/><path d="m15 15 6 6"/></svg>Search</button>
+        <button type="button" aria-selected="false" role="tab" aria-controls="view-ask"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM19 2V8M16 5H22"/></svg>Ask</button>
+        <button type="button" aria-selected="false" role="tab" aria-controls="view-vault"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="12" rx="3"/><path d="M7 10V7a5 5 0 1 1 10 0v3M12 15v2"/></svg>Vault</button>
+        <button type="button" aria-selected="false" role="tab" aria-controls="view-year"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M5 20V13M12 20V4M19 20V9"/></svg>Your Year</button>
       </div>
       </div>
-      <article class="view" id="view-search" aria-label="Search">
-        <h3 class="sr">Search</h3>
-        <div class="frame">
-          <div class="inside">
-            <img data-screen="search" decoding="async" width="2880" height="1730" alt="Recall’s search screen. A search for “wifi” with matching messages on the left and the selected conversation on the right.">
-            <noscript><img src="assets/app-search.webp?v=10" loading="lazy" alt="A search for wifi with matching messages on the left and the selected conversation on the right."></noscript>
-            <i class="spot" aria-hidden="true"></i>
+      <div class="screens">
+        <article class="view" id="view-search" aria-label="Search">
+          <h3 class="sr">Search</h3>
+          <div class="frame">
+            <div class="inside">
+              <img data-screen="search" decoding="async" width="2880" height="1730" alt="Recall’s search screen. A search for “wifi” with matching messages on the left and the selected conversation on the right.">
+              <noscript><img src="assets/app-search.webp?v=10" loading="lazy" alt="A search for wifi with matching messages on the left and the selected conversation on the right."></noscript>
+              <i class="spot" aria-hidden="true"></i>
+            </div>
+            <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
           </div>
-          <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
-        </div>
-        <ol class="points">
-          <li><button disabled type="button" aria-pressed="false" data-light="237 400 1304 196" data-box="224 404 1795 185" data-small="228 405 862 185"><strong>Private previews</strong><span>Detected passwords stay masked in the results.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="238 23 1266 103" data-box="244 19 1740 116" data-small="248 20 705 116"><strong>Start with a word</strong><span>Type what you remember, even if it’s just “wifi”.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="1595 383 563 571" data-box="2145 724 675 245"><strong>Back to the moment</strong><span>Read the messages before and after the match.</span></button></li>
-        </ol>
-      </article>
-      <article class="view" id="view-ask" aria-label="Ask" hidden>
-        <h3 class="sr">Ask</h3>
-        <div class="frame">
-          <div class="inside">
-            <img data-screen="ask" width="2880" height="1730" decoding="async" alt="Recall’s Ask screen. A wedding date with numbered sources and the original invitation.">
-            <i class="spot" aria-hidden="true"></i>
+          <ol class="points">
+            <li><button disabled type="button" aria-pressed="false" data-light="237 400 1304 196" data-box="224 404 1795 185" data-small="228 405 862 185"><strong>Private previews</strong><span>Detected passwords stay masked in the results.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="238 23 1266 103" data-box="244 19 1740 116" data-small="248 20 705 116"><strong>Start with a word</strong><span>Type what you remember, even if it’s just “wifi”.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="1595 383 563 571" data-box="2145 724 675 245"><strong>Back to the moment</strong><span>Read the messages before and after the match.</span></button></li>
+          </ol>
+        </article>
+        <article class="view" id="view-ask" aria-label="Ask" hidden>
+          <h3 class="sr">Ask</h3>
+          <div class="frame">
+            <div class="inside">
+              <img data-screen="ask" width="2880" height="1730" decoding="async" alt="Recall’s Ask screen. A wedding date with numbered sources and the original invitation.">
+              <i class="spot" aria-hidden="true"></i>
+            </div>
+            <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
           </div>
-          <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
-        </div>
-        <ol class="points">
-          <li><button disabled type="button" aria-pressed="false" data-light="250 102 1000 100" data-box="252 155 1580 157" data-small="252 155 879 157"><strong>Ask in your own words</strong><span>Ask a question across chats, even if part of the answer is inside a PDF.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="256 264 1028 203" data-box="255 324 1690 128" data-small="255 324 865 128"><strong>Check the answer</strong><span>Follow a numbered citation to see who said what, and when.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="1340 595 724 263" data-box="2020 702 776 265"><strong>See the source</strong><span>The wedding date came from the PDF attached to this message.</span></button></li>
-        </ol>
-      </article>
-      <article class="view" id="view-vault" aria-label="Vault" hidden>
-        <h3 class="sr">Vault</h3>
-        <div class="frame">
-          <div class="inside">
-            <img data-screen="vault" width="2880" height="1730" decoding="async" alt="Recall’s Vault. A list of things people sent: a masked one-time code, phone numbers, amounts, a masked password and links, each with who sent it.">
-            <i class="spot" aria-hidden="true"></i>
+          <ol class="points">
+            <li><button disabled type="button" aria-pressed="false" data-light="250 102 1000 100" data-box="252 155 1580 157" data-small="252 155 879 157"><strong>Ask in your own words</strong><span>Ask a question across chats, even if part of the answer is inside a PDF.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="256 264 1028 203" data-box="255 324 1690 128" data-small="255 324 865 128"><strong>Check the answer</strong><span>Follow a numbered citation to see who said what, and when.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="1340 595 724 263" data-box="2020 702 776 265"><strong>See the source</strong><span>The wedding date came from the PDF attached to this message.</span></button></li>
+          </ol>
+        </article>
+        <article class="view" id="view-vault" aria-label="Vault" hidden>
+          <h3 class="sr">Vault</h3>
+          <div class="frame">
+            <div class="inside">
+              <img data-screen="vault" width="2880" height="1730" decoding="async" alt="Recall’s Vault. A list of things people sent: a masked one-time code, phone numbers, amounts, a masked password and links, each with who sent it.">
+              <i class="spot" aria-hidden="true"></i>
+            </div>
+            <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
           </div>
-          <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
-        </div>
-        <ol class="points">
-          <li><button disabled type="button" aria-pressed="false" data-light="232 348 1004 148" data-box="230 265 1690 170" data-small="231 265 760 170"><strong>One-time codes</strong><span>One-time codes stay masked and leave Vault after 15 minutes.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="242 541 984 151" data-box="235 500 1620 105" data-small="235 490 794 134"><strong>Numbers to keep</strong><span>Copy a phone number without saving a new contact.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="1372 477 767 618" data-box="2090 590 740 389"><strong>Reveal on demand</strong><span>Reveal a code to see the original message.</span></button></li>
-        </ol>
-      </article>
-      <article class="view" id="view-year" aria-label="Your Year" hidden>
-        <h3 class="sr">Your Year</h3>
-        <div class="frame">
-          <div class="inside">
-            <img data-screen="year" width="2880" height="1730" decoding="async" alt="Recall’s year screen: messages sent and received, longest streak, busiest day, peak hour, the people and groups you talk to most, and a card to save as an image.">
-            <i class="spot" aria-hidden="true"></i>
+          <ol class="points">
+            <li><button disabled type="button" aria-pressed="false" data-light="232 348 1004 148" data-box="230 265 1690 170" data-small="231 265 760 170"><strong>One-time codes</strong><span>One-time codes stay masked and leave Vault after 15 minutes.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="242 541 984 151" data-box="235 500 1620 105" data-small="235 490 794 134"><strong>Numbers to keep</strong><span>Copy a phone number without saving a new contact.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="1372 477 767 618" data-box="2090 590 740 389"><strong>Reveal on demand</strong><span>Reveal a code to see the original message.</span></button></li>
+          </ol>
+        </article>
+        <article class="view" id="view-year" aria-label="Your Year" hidden>
+          <h3 class="sr">Your Year</h3>
+          <div class="frame">
+            <div class="inside">
+              <img data-screen="year" width="2880" height="1730" decoding="async" alt="Recall’s year screen: messages sent and received, longest streak, busiest day, peak hour, the people and groups you talk to most, and a card to save as an image.">
+              <i class="spot" aria-hidden="true"></i>
+            </div>
+            <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
           </div>
-          <button class="reset" type="button" aria-label="Show full window" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4H4v5m16 0V4h-5M4 15v5h5m6 0h5v-5"/></svg></button>
-        </div>
-        <ol class="points">
-          <li><button disabled type="button" aria-pressed="false" data-light="260 725 1025 419" data-box="250 800 1730 206" data-small="250 800 825 206"><strong>The rhythm of your year</strong><span>See your busiest day, longest streak and peak hour.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="256 1167 1029 222" data-box="262 1050 1640 480" data-small="262 1050 820 480"><strong>Your people</strong><span>See who you talk to most and which groups rarely go quiet.</span></button></li>
-          <li><button disabled type="button" aria-pressed="false" data-light="1329 375 821 1022" data-box="2010 455 827 1140"><strong>A card to share</strong><span>Save a picture of your year. Hide names before saving a card to share.</span></button></li>
-        </ol>
-      </article>
-
+          <ol class="points">
+            <li><button disabled type="button" aria-pressed="false" data-light="260 725 1025 419" data-box="250 800 1730 206" data-small="250 800 825 206"><strong>The rhythm of your year</strong><span>See your busiest day, longest streak and peak hour.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="256 1167 1029 222" data-box="262 1050 1640 480" data-small="262 1050 820 480"><strong>Your people</strong><span>See who you talk to most and which groups rarely go quiet.</span></button></li>
+            <li><button disabled type="button" aria-pressed="false" data-light="1329 375 821 1022" data-box="2010 455 827 1140"><strong>A card to share</strong><span>Save a picture of your year. Hide names before saving a card to share.</span></button></li>
+          </ol>
+        </article>
+      </div>
       <div class="quick" id="quick">
         <div><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="5" width="22" height="14" rx="3"/><path d="M5 9h.1m3.5 0h.1m3.3 0h.1m3.3 0h.1m3.4 0h.1M5 12h.1m3.5 0h.1m3.3 0h.1m3.3 0h.1m3.4 0h.1M8 15h8"/></svg> Quick Search <span><kbd>⌃</kbd><kbd>⌥</kbd><kbd>Space</kbd></span></div>
         <p>Search without switching apps.</p>
@@ -172,24 +174,40 @@
       <div id="ask">
         <p class="label"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 3q.7 9 8.5 10Q11 14 10 22 9 14 1.5 13 9 12 10 3ZM19 2v6m-3-3h6"/></svg> Ask</p>
         <h3>When is Ananya’s wedding?</h3>
-        <p id="answer">It’s on 16 January in Udaipur.<button aria-label="Show source 1" data-story="invite">1</button> Music night starts the evening before at 7 pm.<button aria-label="Show source 2" data-story="music">2</button></p>
+        <p id="answer">It’s on 16 January in <span class="cite">Udaipur.<button aria-label="Show source 1" data-story="invite">1</button></span> Music night starts the evening before at <span class="cite">7 pm.<button aria-label="Show source 2" data-story="music">2</button></span></p>
         <p class="sample-note">Sample answer · Select a citation to see the chat.</p>
       </div>
     </section>
 
-    <section id="private">
+    <section id="private" aria-labelledby="privacy-title">
       <div class="content privacy">
         <div class="window">
           <div class="landscape"></div>
-          <img data-art="key-large" alt="" src="assets/key-large.webp?v=10" loading="lazy">
+          <img data-art="key" data-detail="key-large" alt="" src="assets/key.webp?v=10" loading="lazy">
         </div>
         <div>
           <p class="label">Privacy</p>
-          <h2>Search stays <br>on your Mac.</h2>
+          <h2 id="privacy-title">Search stays <br>on your Mac.</h2>
           <p>Recall reads WhatsApp for Mac without changing your chats. You don’t need a Recall account.</p>
-          <details open><summary>What gets saved?</summary><p>A local index holds names, searchable terms and message details. Recall reads the original messages and files from WhatsApp when you need them. You can hide chats or delete the index.</p></details>
-          <details><summary>Can I search offline?</summary><p>Yes. Search, Vault and Your Year work with what’s already on your Mac. Recall checks GitHub for updates unless you turn that off in Settings.</p></details>
-          <details><summary>What does AI get to see?</summary><p>Ask defaults to local AI. If you choose a cloud model, you can review each question or give permission for that model. Your provider can receive matching messages and extracted text. Installed assistants and connected AI apps can send text to their providers. Each has its own permissions and policies.</p></details>
+          <div class="privacy-tabs" role="tablist" aria-label="Privacy questions" hidden>
+            <button type="button" role="tab" aria-controls="stored" aria-selected="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></svg>Your data</button>
+            <button type="button" role="tab" aria-controls="offline" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3l18 18M9 5a16 16 0 0 1 13 3M2 8a18 18 0 0 1 3-2m0 6a10 10 0 0 1 5-2m5 0a9 9 0 0 1 4 2M8 16q4-3 8 0M12 20h.01"/></svg>Offline</button>
+            <button type="button" role="tab" aria-controls="ai-access" aria-selected="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4Q11 12 18 13Q11 14 10 22Q9 14 2 13Q9 12 10 4ZM19 2V8M16 5H22"/></svg>AI access</button>
+          </div>
+          <div class="answers">
+            <div id="stored">
+              <h3>What gets saved?</h3>
+              <p>Recall keeps a search index on your Mac with names, terms and message details. It reads the original messages and files from WhatsApp when needed. You can hide chats or delete the index.</p>
+            </div>
+            <div id="offline">
+              <h3>Can I search offline?</h3>
+              <p>Yes. Search, Vault and Your Year work with the chats and files already on your Mac. Recall checks GitHub for updates when you’re online. You can turn this off in Settings.</p>
+            </div>
+            <div id="ai-access">
+              <h3>What does AI get to see?</h3>
+              <p>Ask uses local AI by default. A cloud model can receive your question and matching text with permission for that question or model. Connected assistants have separate permissions and may send text to their providers.</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -214,13 +232,13 @@
     </section>
     <section class="content install" id="install">
       <p class="label">Setup</p><h2>Getting started.</h2>
-      <p>Use an Apple silicon Mac with macOS 14 or later and WhatsApp for Mac linked to your phone.</p>
+      <p>You’ll need an Apple silicon Mac running macOS 14 or later and WhatsApp for Mac.</p>
       <ol id="steps">
-        <li><img data-art="paper" alt="" src="assets/paper.webp?v=10" loading="lazy"><h3>Install Recall</h3><p>Open the disk image and drag Recall into Applications. Open it from there.</p></li>
-        <li><img data-art="key" alt="" src="assets/key.webp?v=10" loading="lazy"><h3>Review the warning</h3><p>Recall isn’t notarized by Apple. If you trust this download, click Done, then go to System Settings → Privacy &amp; Security → Open Anyway.</p></li>
-        <li><img data-art="bubble" alt="" src="assets/bubble.webp?v=10" loading="lazy"><h3>Index your chats</h3><p>Recall needs Full Disk Access to read the files WhatsApp keeps on your Mac. It’s a broad permission. Follow the steps in Recall to start indexing.</p></li>
+        <li><img data-art="paper" alt="" src="assets/paper.webp?v=10" loading="lazy"><h3>Install Recall</h3><p>Open Recall.dmg, drag Recall into Applications, then open it from there.</p></li>
+        <li><img data-art="key" alt="" src="assets/key.webp?v=10" loading="lazy"><h3>Review the warning</h3><p>Apple hasn’t notarized this build. If macOS can’t verify Recall, check the source before choosing Open Anyway in Privacy &amp; Security.</p></li>
+        <li><img data-art="bubble" alt="" src="assets/bubble.webp?v=10" loading="lazy"><h3>Index your chats</h3><p>Link WhatsApp for Mac. Review Full Disk Access, a broad permission Recall needs to read WhatsApp. Relaunch Recall and choose Start indexing.</p></li>
       </ol>
-      <div class="get"><a data-get class="primary" href="https://github.com/kushals256/recall/releases/download/v1.0.1-rc.16/Recall.dmg">Download for Mac</a><span>Free · 1.0.1-rc.16 · macOS 14+ · Apple silicon</span></div>
+      <div class="get"><a data-get class="primary" href="https://github.com/kushals256/recall/releases/download/v1.0.1-rc.16/Recall.dmg">Download for Mac</a><button id="guide" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg>View setup guide</button><span>Free · 1.0.1-rc.16 · macOS 14+ · Apple silicon</span></div>
     </section>
     <section class="closing" id="first">
       <h2>There it is.</h2>
@@ -236,18 +254,95 @@
 <dialog class="palette" id="palette" aria-label="Quick search, on sample chats">
   <div class="field">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m20 20-4.8-4.8"/></svg>
-    <input id="pq" autofocus type="text" maxlength="100" placeholder="Search these sample chats" role="combobox" aria-expanded="true" aria-controls="phits" aria-label="Search the sample chats" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <input id="pq" autofocus type="text" maxlength="100" placeholder="Search sample chats" role="combobox" aria-expanded="true" aria-controls="phits" aria-label="Search the sample chats" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">
   </div>
   <button class="round dismiss" aria-label="Close Quick Search"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"/></svg></button>
-  <p class="lately" id="plabel"></p>
+  <p class="lately" id="plabel" role="status"></p>
   <ul id="phits" role="listbox" aria-label="Results"></ul>
   <p class="hints"><span><kbd>return</kbd> copy</span><span><kbd>↑</kbd><kbd>↓</kbd> move</span><span><kbd>esc</kbd> close</span></p>
 </dialog>
 
 <dialog class="sheet" id="sheet" aria-labelledby="t-sheet">
-  <button type="button" class="round dismiss" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
-  <h2 id="t-sheet">Installing Recall</h2>
-  <p class="sub">Once the disk image downloads, follow these steps. You’ll need WhatsApp for Mac linked to your phone.</p>
+  <div class="guide-top">
+    <img src="assets/mark.webp" width="34" height="34" alt="">
+    <h2 id="t-sheet">Recall setup</h2>
+    <span id="guide-count"></span>
+    <button type="button" class="round dismiss" aria-label="Close setup guide"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="guide-track" role="group" aria-label="Jump to a setup step"></div>
+  <div class="guide-art" aria-hidden="true">
+    <div class="mini-window">
+      <div class="mini-bar"><i></i><span></span></div>
+      <div class="scene-demo move-app">
+        <div class="file-icon"><img src="assets/mark.webp" alt="">Recall</div>
+        <svg class="direction" viewBox="0 0 78 24"><path stroke-dasharray="3 6" d="M3 12H65"/><path d="m60 4 9 8-9 8"/></svg>
+        <div class="file-icon">
+          <svg class="folder" stroke="none" viewBox="0 0 84 76">
+            <defs>
+              <linearGradient id="folder-tint" x2="0" y2="1"><stop stop-color="#98dbff"/><stop offset="1" stop-color="#389beb"/></linearGradient>
+            </defs>
+            <path fill="#51adef" stroke="none" d="M3 64V12Q3 6 9 6h18q3 0 6 3l5 5h36q7 0 7 7v43Z"/>
+            <rect x="3" y="20" width="78" height="50" rx="7" fill="url(#folder-tint)" stroke="#ffffff80" stroke-width="1"/>
+            <path d="m28 58 15-27m1 7 12 20M25 50h20m7 0h7" stroke="#1479bd" stroke-width="4.4"/>
+          </svg>Applications
+        </div>
+        <div class="drag-copy"><img src="assets/mark.webp" alt=""><i>+</i></div>
+        <span class="pointer"></span>
+      </div>
+      <div class="scene-demo verify" hidden>
+        <div class="settings-row"><img src="assets/mark.webp" alt=""><b>Recall</b><span class="mini-action">Open Anyway</span></div>
+        <span class="pointer"></span>
+      </div>
+      <div class="scene-demo link-phone" hidden>
+        <div class="phone-shape"><svg viewBox="0 0 48 48"><path d="M5 15V5h10m18 0h10v10m0 18v10H33m-18 0H5V33"/><path d="m15 24 6 6 12-13" stroke-width="3"/></svg></div>
+        <div class="signal"><i></i><i></i><i></i></div>
+        <div class="monitor"><svg viewBox="0 0 68 52"><rect x="6" y="5" width="56" height="39" rx="5"/><path d="M2 48h64"/></svg>
+          <svg class="chat-mark" viewBox="0 0 32 32"><path d="M7 24a12 12 0 1 1 6 3L5 29Z"/><path d="M11 16h.1m5 0h.1m5 0h.1" stroke-width="3"/></svg>
+        </div>
+      </div>
+      <div class="scene-demo access" hidden>
+        <div class="settings-row"><img src="assets/mark.webp" alt=""><b>Recall</b><span class="mini-switch"></span></div>
+        <span class="pointer"></span>
+      </div>
+      <div class="scene-demo index-chats" hidden>
+        <div class="mini-progress"><span></span></div>
+        <div class="mini-action"><span>Start indexing</span><span>Start searching</span></div>
+        <span class="pointer"></span>
+      </div>
+    </div>
+  </div>
+  <div class="guide-text" aria-live="polite" aria-atomic="true">
+    <section data-title="Recall.dmg">
+      <h3>Move Recall to Applications</h3>
+      <p>When the download finishes, open <b>Recall.dmg</b> in Downloads. Drag <b>Recall</b> onto the <b>Applications</b> folder. Once it finishes copying, open Recall from Applications.</p>
+    </section>
+    <section data-title="Privacy &amp; Security">
+      <h3>Open Recall for the first time</h3>
+      <p>This build isn’t notarized by Apple. If macOS can’t verify it, dismiss the alert. Only if you trust this copy, go to <b>System Settings → Privacy &amp; Security</b>, choose <b>Open Anyway</b> for Recall and confirm. <a href="https://support.apple.com/en-us/102445" target="_blank" rel="noopener noreferrer">Apple’s guidance ↗</a></p>
+    </section>
+    <section data-title="Link a Device">
+      <h3>Connect WhatsApp for Mac</h3>
+      <p>Open <b>WhatsApp for Mac</b>. If a QR code appears, go to <b>Linked Devices → Link a Device</b> in WhatsApp on your phone and scan the code on your Mac. Once your chats appear, return to Recall.</p>
+    </section>
+    <section data-title="Full Disk Access">
+      <h3>Review Full Disk Access</h3>
+      <p>Recall needs this broad permission to read WhatsApp files. In Recall, choose <b>Open System Settings</b>. Under <b>Privacy &amp; Security → Full Disk Access</b>, turn on Recall. If it’s missing, add it from Applications with <b>+</b>. Quit and reopen Recall.</p>
+    </section>
+    <section data-title="Index your chats">
+      <h3>Start your first search</h3>
+      <p>In Recall, click <b>Start indexing</b>. As soon as the first messages are ready, choose <b>Start searching</b>. You can search while Recall finishes indexing the rest on your Mac.</p>
+    </section>
+  </div>
+  <div class="guide-controls">
+    <button class="motion" type="button" aria-label="Pause animation">
+      <svg class="pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14m8-14v14" stroke-width="3.5"/></svg>
+      <svg class="play" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16l13-8Z" fill="currentColor"/></svg>
+      <svg class="replay" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg>
+      <span>Pause</span>
+    </button>
+    <button type="button" class="previous">Back</button>
+    <button type="button" class="primary next" autofocus><span>Next step</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+  </div>
 </dialog>
 
 <div class="toast" id="toast" role="status"></div>

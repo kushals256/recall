@@ -14,10 +14,16 @@
   function menu(open) {
     $('bar').classList.toggle('open',open);
     mobile.setAttribute('aria-expanded',String(open));
+    mobile.setAttribute('aria-label',open ? 'Close menu' : 'Menu');
+    if (open) $('nav').querySelector('a').focus({preventScroll:true});
   }
   mobile.onclick = () => menu(!$('bar').classList.contains('open'));
+  document.addEventListener('focusin', e => {
+    if ($('bar').classList.contains('open') && !mobile.contains(e.target) && !$('nav').contains(e.target)) menu(false);
+  });
+  matchMedia('(max-width:900px)').addEventListener('change', () => menu(false));
   document.addEventListener('click', e => {
-    if (!mobile.contains(e.target)) menu(false);
+    if ($('bar').classList.contains('open') && !mobile.contains(e.target)) menu(false);
   });
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && $('bar').classList.contains('open')) { menu(false); mobile.focus(); }
@@ -31,7 +37,7 @@
     if (!target) return;
     e.preventDefault();
     if (!target.hasAttribute("tabindex")) target.tabIndex = -1;
-    target.focus({ preventScroll: true });
+    (target === $('demo') ? $('q') : target).focus({ preventScroll: true });
     target.scrollIntoView({ block: "start" });
   });
 
@@ -44,6 +50,56 @@
   addEventListener("pageshow", clearSectionHash);
   addEventListener("hashchange", clearSectionHash);
 
+  // Each set of panels shares a grid cell. Inactive content contributes its
+  // intrinsic height, but is excluded from focus, pointer and screen reader use.
+  function setupTabs(group, onChange) {
+    const buttons = all('[role=tab]',group);
+    const panels = buttons.map(b => $(b.getAttribute('aria-controls')));
+    function select(index) {
+      group.style.setProperty('--selected',index);
+      buttons.forEach((b,i) => {
+        b.tabIndex = index === i ? 0 : -1;
+        b.setAttribute('aria-selected',String(i === index));
+        panels[i].inert = i !== index;
+      });
+    }
+    buttons.forEach((button,i) => {
+      const panel = panels[i];
+      button.id = 'tab-'+panel.id;
+      panel.hidden = false;
+      panel.setAttribute('role','tabpanel');
+      panel.setAttribute('aria-labelledby',button.id);
+      if (!onChange) panel.tabIndex = 0;
+      button.onclick = () => { select(i); onChange?.(i); };
+      button.onkeydown = e => {
+        const last = buttons.length-1;
+        const next = {ArrowRight:i===last ? 0:i+1, ArrowLeft:i===0 ? last:i-1, Home:0, End:last}[e.key];
+        if (next === undefined) return;
+        e.preventDefault();
+        buttons[next].focus({preventScroll:true});
+        buttons[next].click();
+      };
+    });
+    select(0);
+    group.hidden = false;
+  }
+  setupTabs(document.querySelector('.privacy-tabs'));
+
+  // Reuse the small key already in the search bar, then decode the large one
+  // just before the visitor reaches the privacy illustration.
+  const key = document.querySelector('[data-detail]');
+  function loadKey() {
+    key.dataset.art = key.dataset.detail;
+    key.src = asset(key.dataset.art);
+  }
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(entries => {
+      if (!entries.some(entry=>entry.isIntersecting)) return;
+      observer.disconnect();
+      loadKey();
+    },{rootMargin:'450px'});
+    observer.observe(key);
+  } else loadKey();
 
   /* ---------- search: the app's own rules, in miniature ----------
      A word matches as typed (from its start), by how it sounds, or by a word that means the same. */
@@ -104,7 +160,7 @@
   let picks = [], pick = 0;
   function fill() {
     const text = pq.value.trim(); picks = text ? search(text).slice(0, 5) : recent;
-    label.textContent = text ? (picks.length ? "" : `Nothing in these ${chats.length} sample messages.`) : "Recent in your Vault"; label.hidden = !label.textContent;
+    label.textContent = text ? (picks.length ? 'Sample results' : 'No matches. Try “Goa” or “rent”.') : 'Recent in your Vault';
     list.innerHTML = picks.map((r, i) => {
       const c = chats[r.id]; r.lifts = c.thing && (!text || !i);
       return `<li role="option" id="p${i}">` + (r.lifts
@@ -123,9 +179,8 @@
     copy(r.lifts ? c.value : c.text, r.lifts ? "Copied the sample value" : "Copied the sample message");
   }
   function openQuick() {
-    keys.classList.add("down");
-    setTimeout(() => keys.classList.remove("down"), 130);
     if (document.querySelector("dialog[open]")) return;
+    menu(false);
     pq.value = "";
     fill();
     palette.showModal();
@@ -136,6 +191,7 @@
 
   pq.addEventListener("input", fill);
   pq.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
     if (e.key === "ArrowDown") { e.preventDefault(); choose(pick + 1); } else if (e.key === "ArrowUp") { e.preventDefault(); choose(pick - 1); } else if (e.key === "Enter") { e.preventDefault(); take(); }
   });
   list.addEventListener("pointermove", (e) => { const li = e.target.closest("li"); if (li && +li.id.slice(1) !== pick) choose(+li.id.slice(1)); });
@@ -147,6 +203,12 @@
   const matches = document.querySelector('.matches');
   const detail = $('detail');
   const sheet = $('sheet');
+  const follow = matchMedia('(pointer:fine) and (prefers-reduced-motion:no-preference) and (prefers-reduced-transparency:no-preference)');
+  $('demo').addEventListener('pointermove',e => {
+    if (!follow.matches) return;
+    const box = $('demo').getBoundingClientRect();
+    $('demo').style.setProperty('--gleam',(e.clientX-box.left)+'px');
+  });
   for (const dialog of all('dialog')) {
     dialog.querySelector('.dismiss').onclick = () => dialog.close();
     closesOutside(dialog);
@@ -176,6 +238,7 @@
   function run() {
     const term = q.value.trim();
     const hits = term ? search(term) : recent;
+    $('demo').classList.toggle('no-hits',!hits.length);
     $('clear').hidden = !q.value;
     $('count').textContent = !chats.length ? 'Sample chats unavailable' :
       term ? `Sample chats · ${hits.length} found` : 'Recent samples';
@@ -190,16 +253,27 @@
       ? '<p class="empty">No matches. <button>Try “Goa”</button></p>'
       : '<p class="empty">Couldn’t load the sample chats. <button>Reload</button></p>');
     matches.scrollTop = 0;
-    if (!hits.length) matches.querySelector('button').onclick = () => chats.length ? sample('Goa') : location.reload();
+    if (!hits.length) matches.querySelector('button').onclick = () => {
+      if (!chats.length) return location.reload();
+      sample('Goa');
+      q.focus({preventScroll:true});
+    };
     all('.hit',matches).forEach((button,i) => {
       const {id,marks} = hits[i];
+      button.tabIndex = i===0 ? 0:-1;
+      button.onfocus = () => {
+        const previous = matches.querySelector('[tabindex="0"]');
+        if (previous) previous.tabIndex=-1;
+        button.tabIndex=0;
+      };
       button.onclick = () => conversation(chats[id],marks);
       button.onkeydown = e => {
         if (e.key === 'Escape') return q.focus();
         if (!['ArrowUp','ArrowDown'].includes(e.key)) return;
         e.preventDefault();
         const other = e.key === 'ArrowUp' ? button.previousElementSibling : button.nextElementSibling;
-        (other || q).focus();
+        (other || (e.key === 'ArrowUp' ? q : button)).focus({preventScroll:true});
+        if (other) other.scrollIntoView({block:'nearest',behavior:'instant'});
       };
     });
     all('[data-example]').forEach(b => b.setAttribute('aria-pressed',String(b.dataset.example.toLowerCase() === term.toLowerCase())));
@@ -239,11 +313,81 @@
   sample('Goa');
   $('demo').hidden = document.querySelector('.tries').hidden = false;
 
-  // Keep download actions as ordinary, versioned links for Mac and non-scripted browsers.
-  const steps = $('steps').cloneNode(true);
-  steps.removeAttribute('id');
-  steps.className = 'steps';
-  sheet.append(steps);
+  // The guide illustrates each step. It never opens settings or checks the user's Mac.
+  const guide = $('guide');
+  const pages = all('.guide-text section',sheet);
+  const demos = all('.scene-demo',sheet);
+  const motion = sheet.querySelector('.motion');
+  const back = sheet.querySelector('.previous');
+  const next = sheet.querySelector('.next');
+  const track = sheet.querySelector('.guide-track');
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  let step = 0;
+  const markers = pages.map((page, i) => {
+    const button = document.createElement('button');
+    button.title = (i+1)+'. '+page.querySelector('h3').textContent;
+    button.setAttribute('aria-label',button.title);
+    button.onclick = () => showStep(i);
+    return track.appendChild(button);
+  });
+  function motionLabel(label) {
+    motion.dataset.mode = label.toLowerCase();
+    motion.setAttribute('aria-label',label+' animation');
+    motion.querySelector('span').textContent = label;
+  }
+  function showStep(index) {
+    step = index;
+    markers.forEach((b,i) => {
+      if (step === i) b.setAttribute('aria-current','step');
+      else b.removeAttribute('aria-current');
+      b.classList.toggle('visited',i<step);
+      demos[i].hidden = pages[i].inert = i!==step;
+    });
+    $('guide-count').textContent = 'Step '+(step+1)+' of '+pages.length;
+    sheet.querySelector('.mini-bar span').textContent = pages[step].dataset.title;
+    if (step===0 && document.activeElement===back) next.focus({preventScroll:true});
+    back.disabled = step===0;
+    const last = step===pages.length-1;
+    next.querySelector('span').textContent = last ? 'Done' : 'Next step';
+    next.classList.toggle('done',last);
+    motion.hidden = reduced.matches;
+    motionLabel('Pause');
+    const scene = demos[step];
+    const animations = scene.getAnimations({subtree:true});
+    animations.forEach(a => { a.currentTime=0; a.play(); });
+    Promise.all(animations.map(a=>a.finished)).then(() => {
+      if (!scene.hidden && animations.every(a=>a.playState==='finished')) motionLabel('Replay');
+    }, () => {}); // An unfinished scene is cancelled when the visitor changes steps.
+  }
+  motion.onclick = () => {
+    if (motion.dataset.mode==='replay') return showStep(step);
+    const pause = motion.dataset.mode==='pause';
+    for (const a of demos[step].getAnimations({subtree:true})) {
+      if (pause) a.pause();
+      else a.play();
+    }
+    motionLabel(pause ? 'Resume':'Pause');
+  };
+  back.onclick = () => showStep(step-1);
+  next.onclick = () => step===pages.length-1 ? sheet.close() : showStep(step+1);
+  sheet.onkeydown = e => {
+    if (e.altKey || e.metaKey || e.ctrlKey || e.repeat) return;
+    if (e.key==='ArrowRight' && step<pages.length-1) showStep(step+1);
+    else if (e.key==='ArrowLeft' && step>0) showStep(step-1);
+    else return;
+    e.preventDefault();
+    if (track.contains(e.target)) markers[step].focus({preventScroll:true});
+  };
+  reduced.addEventListener('change',() => { if (sheet.open) showStep(step); });
+  function openGuide() {
+    sheet.showModal();
+    showStep(0);
+    sheet.scrollTop=0;
+  }
+  guide.hidden = false;
+  guide.onclick = openGuide;
+
+  // Keep ordinary, versioned installer links for Macs and non-scripted browsers.
   const onMac = /Mac/.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad|Mobile/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);
   async function send() {
     const url = 'https://recall.morrowcache.com/';
@@ -255,16 +399,16 @@
   }
   for (const link of all('[data-get]')) {
     if (!onMac) link.textContent = link.dataset.get === 'short' || link.closest('table') ? 'Send to Mac' : 'Send it to my Mac';
+    else link.setAttribute('aria-haspopup','dialog');
     link.onclick = e => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       if (!onMac) { e.preventDefault(); send(); }
-      else if (!sheet.open) sheet.showModal();
+      else if (!sheet.open) openGuide();
     };
   }
 
   // Each light capture is a compact Mac window. Dark captures use the wide layout.
   const views = all('.view');
-  const tabs = all('.tabs button');
   let active = views[0], detailButton = null;
   function zoomTo(button) {
     detailButton = button;
@@ -299,15 +443,27 @@
   function updateScreen() {
     if (!tourReady) return;
     const image = active.querySelector('img');
-    image.src = asset('app-'+image.dataset.screen);
+    const frame = active.querySelector('.frame');
+    const src = asset('app-'+image.dataset.screen);
+    if (image.getAttribute('src')===src && !frame.classList.contains('failed')) return;
+    frame.classList.remove('failed');
+    frame.setAttribute('aria-busy','true');
+    frame.querySelector('.retry')?.remove();
+    image.onload = () => frame.removeAttribute('aria-busy');
+    image.onerror = () => {
+      frame.removeAttribute('aria-busy');
+      frame.classList.add('failed');
+      const retry = document.createElement('button');
+      retry.className='retry';
+      retry.textContent='Preview unavailable · Retry';
+      retry.onclick = e => {e.stopPropagation(); updateScreen();};
+      frame.append(retry);
+    };
+    image.src = src;
   }
   function selectView(index) {
     if (views[index] !== active) zoomTo(null);
     active = views[index];
-    views.forEach((v,i) => {
-      v.hidden = v !== active;
-      tabs[i].setAttribute('aria-pressed',String(v === active));
-    });
     updateScreen();
     zoomTo(null);
   }
@@ -315,7 +471,7 @@
     b.disabled = false;
     b.onclick = () => zoomTo(detailButton === b ? null : b);
   });
-  tabs.forEach((b,i) => b.onclick = () => { tourReady = true; selectView(i); });
+  setupTabs(document.querySelector('.tabs'),i => { tourReady=true; selectView(i); });
   all('.frame').forEach(frame => frame.onclick = () => zoomTo(detailButton ? null : active.querySelector('[data-box]')));
   new ResizeObserver(() => { if (detailButton) zoomTo(detailButton); }).observe($('app'));
   selectView(0);
