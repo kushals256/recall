@@ -1,6 +1,6 @@
 # Recall for Mac
 
-[![Recall for Mac. Find anything anyone ever sent you. A search field above a sea of messages at sunrise.](assets/share.jpg)](https://recall.morrowcache.com/)
+[![Recall for Mac. Find anything anyone ever sent you. Search your WhatsApp messages, photos and PDFs on your Mac.](assets/share.jpg)](https://recall.morrowcache.com/)
 
 Find anything anyone ever sent you on WhatsApp: passwords, codes, links, amounts, words inside photos and PDFs. Search runs entirely on your Mac.
 

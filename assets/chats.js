@@ -1,23 +1,34 @@
-/* The made-up chats this page is built from: they float on the sea, sink below it, and are what
-   the search field searches. Nobody's real messages are here. Newest first.
-   [who, chat, when, text, more]   who "" = sent by you.   more.thing = the answer to lift out. */
+/* Fictional conversations for the browser demo. Extra fields give a message
+   an attachment label, context in its chat, or a sample Quick Search value. */
 window.CHATS = (() => {
   const main = [
-    ["Your bank", "", "Today, 10:41", "482913 is your one-time code for a payment of ₹2,400. Don't share it with anyone", { thing: "bubble", label: "One-time code", value: "482 913", also: "otp bank" }],
+    ["Priya Sharma", "Weekend plans", "Yesterday", "Our Goa flights are booked. Tickets attached!", {
+      thing:"paper", label:"Flights.pdf", value:"Goa · Friday, 6:25 am", also:"flight ticket plane pdf", before:"Did you get the early flight?", after:"Perfect! I’ll book a cab for 4."
+    }],
+    ["Weekend plans", "", "Tue", "Goa boarding pass · Gate 6, seat 12A", {
+      thing:"photo", label:"Text in photo", value:"Gate 6, seat 12A", also:"ticket photo airport", story:"boarding", before:"I’m through security. Which gate?", after:"See you at gate 6!"
+    }],
+    ["Mum", "", "Sun", "Lemon cake · 2 lemons, 3 eggs, 180 g flour", {
+      thing:"photo", label:"Text in photo", value:"2 lemons, 3 eggs, 180 g flour", also:"baking recipe picture", before:"Could you send that page from your recipe book?", after:"Making this on Sunday!"
+    }],
+    ["Kabir Shah", "Flatmates", "Fri", "Your share of the rent is ₹12,500 this month.", {
+      thing:"money", label:"Amount", value:"₹12,500", also:"flat share", before:"How much do I owe for the flat?", after:"Sent, thank you."
+    }],
+    ["Your bank", "", "Today, 10:41", "•••••• is your one-time code for a payment of ₹2,400. Don't share it with anyone", { thing: "bubble", label: "One-time code", value: "••••••", also: "otp bank" }],
     ["Mom", "", "Sat 19 Dec", "Plumber's number is 98765 43210, he comes after 11", { thing: "phone", label: "The plumber", value: "98765 43210", also: "phone" }],
-    ["Arjun", "Flat 302", "Thu 17 Dec", "Your share of the electricity bill is ₹2,400, pay by Sunday", { thing: "money", label: "You owe Arjun", value: "₹2,400", also: "money owe" }],
+    ["Arjun", "Flat 302", "Thu 17 Dec", "Your share of the electricity bill is ₹2,400, pay by Sunday", { story: "bill", before: "The electricity bill came in?", after: "Thanks, sending it now.", thing: "money", label: "You owe Arjun", value: "₹2,400", also: "money owe" }],
     ["Meera", "Goa trip", "Tue 15 Dec", "Whose flight lands first? I'll wait at the airport"],
     ["Karthik R", "Goa trip", "Mon 14 Dec", "Tickets booked! Flight to Goa, Friday 6:25 am, PNR K7QX2M", { thing: "paper", label: "Flight to Goa, PNR", value: "K7QX2M", also: "booking plane" }],
     ["", "Goa trip", "Sun 13 Dec", "I'll book the Goa flights tonight"],
-    ["Priya Sharma", "Home", "Sat 12 Dec", "Router is fixed. Wifi is still Sharma_5G, password is Monsoon@2417", { thing: "key", label: "Wi-Fi password", value: "Monsoon@2417", also: "internet" }],
-    ["Rahul Mehta", "Wedding gang", "Fri 11 Dec", "Music night is Friday the 15th, 7 pm. Dress code is pastel"],
+    ["Priya Sharma", "Home", "Sat 12 Dec", "Router is fixed. Wifi is still Sharma_5G, password is ••••••••", { before:"Did you change the Wi-Fi password?",after:"Connected. Thanks!", thing: "key", label: "Wi-Fi password", value: "••••••••", also: "internet" }],
+    ["Rahul Mehta", "Wedding gang", "Fri 11 Dec", "Music night is Friday the 15th, 7 pm. Dress code is pastel", {story:"music", before:"What’s the plan for Friday?", after:"I’ve got just the outfit."}],
     ["Dr. Rao's clinic", "", "Thu 10 Dec", "Your dentist appointment is moved to Monday, 4:30 pm", { thing: "paper", label: "Dentist", value: "Monday, 4:30 pm", also: "doctor" }],
     ["Meera", "", "Wed 9 Dec", "Flat 4B, 12 Lake Road. Blue gate, ring twice", { thing: "house", label: "Meera's address", value: "Flat 4B, 12 Lake Road", also: "address home" }],
-    ["Neha Agarwal", "Office ops", "Tue 8 Dec", "Here's the sheet with everyone's shifts: docs.example/shifts", { thing: "link", label: "Shifts sheet", value: "docs.example/shifts", also: "link" }],
-    ["Rahul Mehta", "", "Sat 5 Dec", "Gate code is 7431, second floor on the left", { thing: "key", label: "Rahul's gate code", value: "7431" }],
-    ["Ananya Iyer", "Wedding gang", "Fri 4 Dec", "Save the date! Saturday 16 January, Udaipur. Invite attached", { thing: "envelope", label: "Ananya's wedding", value: "Sat 16 January, Udaipur", also: "wedding invite pdf" }],
+    ["Neha Agarwal", "Office ops", "Tue 8 Dec", "Here's the sheet with everyone's shifts: docs.example/shifts", { story:"shifts", before:"Where do I check the weekend rota?", after:"Got it, I’ve got Saturday morning.", thing: "link", label: "Shifts sheet", value: "docs.example/shifts", also: "link" }],
+    ["Rahul Mehta", "", "Sat 5 Dec", "Gate code is ••••, second floor on the left", { thing: "key", label: "Rahul's gate code", value: "••••" }],
+    ["Ananya Iyer", "Wedding gang", "Fri 4 Dec", "Save the date! Saturday 16 January, Udaipur. Invite attached", { story: "invite", before:"When should I book my tickets for?", after:"Wouldn’t miss it!", thing: "envelope", label: "Ananya's wedding", value: "Sat 16 January, Udaipur", also: "wedding invite pdf" }],
     ["Rahul Mehta", "", "Thu 3 Dec", "What's the wi-fi pwd at your place? Guests are coming at 8"],
-    ["", "Rahul Mehta", "Thu 3 Dec", "Wifi is Sharma_5G, password: Monsoon@2417"],
+    ["", "Rahul Mehta", "Thu 3 Dec", "Wifi is Sharma_5G, password: ••••••••"],
     ["Dad", "Home", "Wed 2 Dec", "Car insurance.pdf", { thing: "paper", label: "Car insurance, policy number", value: "KA-2231-7745", inside: "a PDF", also: "policy number document" }],
     ["Mom", "", "Tue 1 Dec", "Lemon cake: 3 eggs, 200 g flour, 1 cup curd, bake 40 minutes", { thing: "paper", label: "Mom's lemon cake", value: "3 eggs, 200 g flour, 1 cup curd", also: "recipe" }],
     ["Karthik R", "Flat hunt", "Sat 28 Nov", "Owner said wifi is included, will share the password after the deposit"],
@@ -33,7 +44,9 @@ window.CHATS = (() => {
   const rest = talk.map((t, i) => {
     const mine = t[0] === ">";
     const d = new Date(newest - (newest - oldest) * (i / (talk.length - 1)));
-    return { who: mine ? "" : cast[(i * 7 + (i >> 2)) % cast.length], chat: "", when: `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`, text: mine ? t.slice(1) : t };
+    const senderIndex = mine ? Math.max(0, i-1) : i;
+    const contact = cast[(senderIndex * 7 + (senderIndex >> 2)) % cast.length];
+    return { who: mine ? "" : contact, chat: mine ? contact : "", when: `${d.getUTCDate()} ${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`, text: mine ? t.slice(1) : t };
   });
   return main.map(([who, chat, when, text, more]) => ({ who, chat, when, text, ...more })).concat(rest);
 })();
