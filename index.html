@@ -23,11 +23,11 @@
 <link rel="preload" href="assets/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/olive-trees.webp" media="(width > 600px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/olive-trees-narrow.webp" media="(max-width:600px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/site.css?v=12">
-<link rel="stylesheet" href="assets/setup.css?v=12">
+<link rel="stylesheet" href="assets/site.css?v=13">
+<link rel="stylesheet" href="assets/setup.css?v=13">
 <noscript><style>.switches,.quick,.shortcut-note,.inside [data-screen],.mobile,.skip,.sample-note,#answer button{display:none}</style></noscript>
 <script defer src="assets/chats.js?v=10"></script>
-<script defer src="assets/site.js?v=12"></script>
+<script defer src="assets/site.js?v=13"></script>
 </head>
 <body id="top">
   <a class="skip" href="#demo">Try a sample search</a>
@@ -238,12 +238,12 @@
       <ol id="steps">
         <li>
           <div class="illustration" aria-hidden="true">
-            <div class="disk frosted">
+            <div class="frosted">
               <div class="mini-bar"><i></i>Recall.dmg</div>
               <div class="transfer">
-                <img src="assets/mark.webp" alt="">
+                <div class="app-file"><img src="assets/mark.webp" alt="">Recall</div>
                 <svg class="direction" viewBox="0 0 58 24"><path stroke-dasharray="2 5" d="M4 12h44"/><path d="m40 4 9 8-9 8"/></svg>
-                <svg class="folder" viewBox="0 0 84 76">
+                <div class="app-file"><svg class="folder" viewBox="0 0 84 76">
                   <defs>
                     <linearGradient id="folder-tint" x2="0" y2="1"><stop stop-color="#98dbff"/><stop offset="1" stop-color="#389beb"/></linearGradient>
                   </defs>
@@ -252,7 +252,7 @@
                     <rect x="3" y="20" width="78" height="50" rx="7" fill="url(#folder-tint)" stroke="#ffffff80" stroke-width="1"/>
                     <path d="m28 58 15-27m1 7 12 20M25 50h20m7 0h7" stroke="#1479bd" stroke-width="4.4"/>
                   </g>
-                </svg>
+                </svg>Applications</div>
                 <span class="pointer"></span>
               </div>
             </div>
@@ -265,10 +265,12 @@
         </li>
         <li>
           <div class="illustration" aria-hidden="true">
-            <div class="key-lens frosted"><img src="assets/key.webp?v=10" data-art="key" data-detail="key-large" alt="" loading="lazy"></div>
-            <div class="security-tag frosted">
-              <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="M12 8v4m0 4v.1"/></svg>
-              Privacy &amp; Security
+            <div class="frosted">
+              <div class="mini-bar"><i></i>Privacy &amp; Security</div>
+              <div class="preview-setting">
+                <img src="assets/mark.webp" alt="">
+                <div><strong>Recall</strong><span>Open Anyway</span></div>
+              </div>
             </div>
           </div>
           <div class="chapter">
@@ -279,15 +281,11 @@
         </li>
         <li>
           <div class="illustration" aria-hidden="true">
-            <div class="chat-stack">
-              <div class="linked frosted">
+            <div class="frosted">
+              <div class="mini-bar"><i></i>Recall</div>
+              <div class="preview-index">
                 <img src="assets/bubble.webp?v=10" data-art="bubble" alt="" loading="lazy">
-                WhatsApp linked
-                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3.2 6-6.4"/></svg>
-              </div>
-              <div class="indexed frosted">
-                <div><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg> Indexing chats</div>
-                <div class="mini-progress"><span></span></div>
+                <div><strong>Indexing chats</strong><div class="mini-progress"><span></span></div></div>
               </div>
             </div>
           </div>

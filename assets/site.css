@@ -131,7 +131,7 @@ h2+p{font-size:clamp(17px,1.4vw,21px);color:var(--mute);margin:18px 0 0;text-wra
 .window{position:relative;isolation:isolate;display:grid;place-items:center;width:100%;aspect-ratio:4/5}
 .landscape{position:absolute;inset:0;background:var(--paint) center var(--paint-y)/cover;border-radius:50% 50% 24px 24px / 40% 40% 24px 24px;box-shadow:inset 0 0 0 1px var(--line)}
 .window:after{content:'';inset:14%;position:absolute;background:var(--glass);border-radius:50%;aspect-ratio:1;align-self:center;backdrop-filter:blur(14px);border:1px solid var(--glint);box-shadow:inset 0 1px 2px var(--glint),var(--lift)}
-.window img{z-index:1;width:47%;transform:rotate(-10deg);filter:drop-shadow(1px 8px 9px #0002)}
+.window img{z-index:1;width:47%;filter:drop-shadow(1px 8px 9px #0002)}
 li p{color:var(--mute);margin-top:12px;line-height:1.6}
 .plans{text-align:center}
 .plans-body{margin:64px auto 0;width:min(960px,100%)}
@@ -342,7 +342,7 @@ footer>div{min-width:240px}
 #vault{display:flex;align-items:flex-start;gap:24px;margin-top:26px}
 #vault button{display:grid;justify-items:center;gap:4px;font-size:14px;font-weight:540}
 #vault img{width:68px;transition:transform .3s}
-#vault button:is(:hover,:focus-visible) img{transform:translateY(-6px) rotate(-7deg)}
+#vault button:is(:hover,:focus-visible) img{transform:translateY(-4px)}
 #ask{position:relative;isolation:isolate;background:linear-gradient(125deg,var(--wash),var(--soft));border:1px solid var(--line);border-radius:26px;padding:clamp(28px,4vw,58px);overflow:hidden}
 #ask:before{pointer-events:none;content:'';position:absolute;z-index:-1;right:-185px;bottom:-175px;width:370px;height:370px;border-radius:50%;background:repeating-radial-gradient(circle at center,transparent 0 12px,var(--line) 13px,transparent 14px);opacity:.6}
 #ask .label{display:flex;align-items:center;gap:8px}

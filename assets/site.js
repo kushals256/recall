@@ -85,21 +85,21 @@
   }
   setupTabs(document.querySelector('.privacy-tabs'));
 
-  // Reuse the search bar icon until a full-size illustration approaches.
-  const keysInArt = all('[data-detail]');
-  function loadKey(key) {
+  // Reuse the small key already in the search bar, then decode the large one
+  // just before the visitor reaches the privacy illustration.
+  const key = document.querySelector('[data-detail]');
+  function loadKey() {
     key.dataset.art = key.dataset.detail;
     key.src = asset(key.dataset.art);
   }
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) if (entry.isIntersecting) {
-        observer.unobserve(entry.target);
-        loadKey(entry.target);
-      }
+      if (!entries.some(entry=>entry.isIntersecting)) return;
+      observer.disconnect();
+      loadKey();
     },{rootMargin:'450px'});
-    keysInArt.forEach(key=>observer.observe(key));
-  } else keysInArt.forEach(loadKey);
+    observer.observe(key);
+  } else loadKey();
 
   /* ---------- search: the app's own rules, in miniature ----------
      A word matches as typed (from its start), by how it sounds, or by a word that means the same. */
