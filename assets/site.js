@@ -85,21 +85,21 @@
   }
   setupTabs(document.querySelector('.privacy-tabs'));
 
-  // Reuse the small key already in the search bar, then decode the large one
-  // just before the visitor reaches the privacy illustration.
-  const key = document.querySelector('[data-detail]');
-  function loadKey() {
+  // Reuse the search bar icon until a full-size illustration approaches.
+  const keysInArt = all('[data-detail]');
+  function loadKey(key) {
     key.dataset.art = key.dataset.detail;
     key.src = asset(key.dataset.art);
   }
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
-      if (!entries.some(entry=>entry.isIntersecting)) return;
-      observer.disconnect();
-      loadKey();
+      for (const entry of entries) if (entry.isIntersecting) {
+        observer.unobserve(entry.target);
+        loadKey(entry.target);
+      }
     },{rootMargin:'450px'});
-    observer.observe(key);
-  } else loadKey();
+    keysInArt.forEach(key=>observer.observe(key));
+  } else keysInArt.forEach(loadKey);
 
   /* ---------- search: the app's own rules, in miniature ----------
      A word matches as typed (from its start), by how it sounds, or by a word that means the same. */
@@ -379,13 +379,30 @@
     if (track.contains(e.target)) markers[step].focus({preventScroll:true});
   };
   reduced.addEventListener('change',() => { if (sheet.open) showStep(step); });
-  function openGuide() {
+  function openGuide(index = 0) {
     sheet.showModal();
-    showStep(0);
+    showStep(index);
     sheet.scrollTop=0;
   }
   guide.hidden = false;
-  guide.onclick = openGuide;
+  guide.onclick = () => openGuide();
+  for (const button of all('#steps [data-step]')) {
+    button.hidden = false;
+    button.onclick = () => openGuide(Number(button.dataset.step));
+  }
+
+  // Play each illustration once when it comes into view. Leave the text and
+  // controls in place, including when motion is reduced or scripting is off.
+  if ('IntersectionObserver' in window && !reduced.matches) {
+    const reveal = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.intersectionRatio < .45) continue;
+        entry.target.classList.add('arrived');
+        reveal.unobserve(entry.target);
+      }
+    },{threshold:.45});
+    all('#steps .illustration').forEach(picture=>reveal.observe(picture));
+  }
 
   // Keep ordinary, versioned installer links for Macs and non-scripted browsers.
   const onMac = /Mac/.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad|Mobile/.test(navigator.userAgent) && !(navigator.maxTouchPoints > 1);

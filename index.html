@@ -23,11 +23,11 @@
 <link rel="preload" href="assets/instrument-sans-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" as="image" href="assets/olive-trees.webp" media="(width > 600px)" fetchpriority="high">
 <link rel="preload" as="image" href="assets/olive-trees-narrow.webp" media="(max-width:600px)" fetchpriority="high">
-<link rel="stylesheet" href="assets/site.css?v=11">
-<link rel="stylesheet" href="assets/setup.css?v=11">
+<link rel="stylesheet" href="assets/site.css?v=12">
+<link rel="stylesheet" href="assets/setup.css?v=12">
 <noscript><style>.switches,.quick,.shortcut-note,.inside [data-screen],.mobile,.skip,.sample-note,#answer button{display:none}</style></noscript>
 <script defer src="assets/chats.js?v=10"></script>
-<script defer src="assets/site.js?v=11"></script>
+<script defer src="assets/site.js?v=12"></script>
 </head>
 <body id="top">
   <a class="skip" href="#demo">Try a sample search</a>
@@ -230,15 +230,75 @@
         <small>Ask usage is shared across models and assistants. Your provider’s own limits and charges may apply. Pro isn’t on sale yet.</small>
       </div>
     </section>
-    <section class="content install" id="install">
-      <p class="label">Setup</p><h2>Getting started.</h2>
-      <p>You’ll need an Apple silicon Mac running macOS 14 or later and WhatsApp for Mac.</p>
+    <section class="content install" id="install" aria-labelledby="install-title">
+      <div class="install-head">
+        <div><p class="label">Setup</p><h2 id="install-title">Getting started.</h2></div>
+        <button id="guide" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg>View setup guide</button>
+      </div>
       <ol id="steps">
-        <li><img data-art="paper" alt="" src="assets/paper.webp?v=10" loading="lazy"><h3>Install Recall</h3><p>Open Recall.dmg, drag Recall into Applications, then open it from there.</p></li>
-        <li><img data-art="key" alt="" src="assets/key.webp?v=10" loading="lazy"><h3>Review the warning</h3><p>Apple hasn’t notarized this build. If macOS can’t verify Recall, check the source before choosing Open Anyway in Privacy &amp; Security.</p></li>
-        <li><img data-art="bubble" alt="" src="assets/bubble.webp?v=10" loading="lazy"><h3>Index your chats</h3><p>Link WhatsApp for Mac. Review Full Disk Access, a broad permission Recall needs to read WhatsApp. Relaunch Recall and choose Start indexing.</p></li>
+        <li>
+          <div class="illustration" aria-hidden="true">
+            <div class="disk frosted">
+              <div class="mini-bar"><i></i>Recall.dmg</div>
+              <div class="transfer">
+                <img src="assets/mark.webp" alt="">
+                <svg class="direction" viewBox="0 0 58 24"><path stroke-dasharray="2 5" d="M4 12h44"/><path d="m40 4 9 8-9 8"/></svg>
+                <svg class="folder" viewBox="0 0 84 76">
+                  <defs>
+                    <linearGradient id="folder-tint" x2="0" y2="1"><stop stop-color="#98dbff"/><stop offset="1" stop-color="#389beb"/></linearGradient>
+                  </defs>
+                  <g id="application-folder" stroke="none">
+                    <path fill="#51adef" d="M3 64V12Q3 6 9 6h18q3 0 6 3l5 5h36q7 0 7 7v43Z"/>
+                    <rect x="3" y="20" width="78" height="50" rx="7" fill="url(#folder-tint)" stroke="#ffffff80" stroke-width="1"/>
+                    <path d="m28 58 15-27m1 7 12 20M25 50h20m7 0h7" stroke="#1479bd" stroke-width="4.4"/>
+                  </g>
+                </svg>
+                <span class="pointer"></span>
+              </div>
+            </div>
+          </div>
+          <div class="chapter">
+            <h3>Install Recall</h3>
+            <button data-step="0" aria-haspopup="dialog" aria-label="Watch how to install Recall" hidden></button>
+            <p>Open <b>Recall.dmg</b> from Downloads. Drag Recall into <b>Applications</b>, then open it from there.</p>
+          </div>
+        </li>
+        <li>
+          <div class="illustration" aria-hidden="true">
+            <div class="key-lens frosted"><img src="assets/key.webp?v=10" data-art="key" data-detail="key-large" alt="" loading="lazy"></div>
+            <div class="security-tag frosted">
+              <svg viewBox="0 0 24 24"><path d="M12 2 4 5v6q0 7 8 11 8-4 8-11V5Z"/><path d="M12 8v4m0 4v.1"/></svg>
+              Privacy &amp; Security
+            </div>
+          </div>
+          <div class="chapter">
+            <h3>First launch</h3>
+            <button data-step="1" aria-haspopup="dialog" aria-label="Watch the first launch guide" hidden></button>
+            <p>Apple hasn’t notarized this build. If macOS can’t verify it, choose <b>Open Anyway</b> only if you trust the download.</p>
+          </div>
+        </li>
+        <li>
+          <div class="illustration" aria-hidden="true">
+            <div class="chat-stack">
+              <div class="linked frosted">
+                <img src="assets/bubble.webp?v=10" data-art="bubble" alt="" loading="lazy">
+                WhatsApp linked
+                <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m7.5 12 3 3.2 6-6.4"/></svg>
+              </div>
+              <div class="indexed frosted">
+                <div><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg> Indexing chats</div>
+                <div class="mini-progress"><span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="chapter">
+            <h3>Index your chats</h3>
+            <button data-step="2" aria-haspopup="dialog" aria-label="Watch how to link WhatsApp and index your chats" hidden></button>
+            <p>Link WhatsApp for Mac. Review <b>Full Disk Access</b>, a broad permission. Reopen Recall and choose <b>Start indexing</b>.</p>
+          </div>
+        </li>
       </ol>
-      <div class="get"><a data-get class="primary" href="https://github.com/kushals256/recall/releases/download/v1.0.1-rc.16/Recall.dmg">Download for Mac</a><button id="guide" aria-haspopup="dialog" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="m10 8 6 4-6 4Z" fill="currentColor" stroke="none"/></svg>View setup guide</button><span>Free · 1.0.1-rc.16 · macOS 14+ · Apple silicon</span></div>
+      <div class="get"><a data-get class="primary" href="https://github.com/kushals256/recall/releases/download/v1.0.1-rc.16/Recall.dmg">Download for Mac</a><span>Free · 1.0.1-rc.16 · macOS 14+ · Apple silicon</span></div>
     </section>
     <section class="closing" id="first">
       <h2>There it is.</h2>
@@ -277,14 +337,7 @@
         <div class="file-icon"><img src="assets/mark.webp" alt="">Recall</div>
         <svg class="direction" viewBox="0 0 78 24"><path stroke-dasharray="3 6" d="M3 12H65"/><path d="m60 4 9 8-9 8"/></svg>
         <div class="file-icon">
-          <svg class="folder" stroke="none" viewBox="0 0 84 76">
-            <defs>
-              <linearGradient id="folder-tint" x2="0" y2="1"><stop stop-color="#98dbff"/><stop offset="1" stop-color="#389beb"/></linearGradient>
-            </defs>
-            <path fill="#51adef" stroke="none" d="M3 64V12Q3 6 9 6h18q3 0 6 3l5 5h36q7 0 7 7v43Z"/>
-            <rect x="3" y="20" width="78" height="50" rx="7" fill="url(#folder-tint)" stroke="#ffffff80" stroke-width="1"/>
-            <path d="m28 58 15-27m1 7 12 20M25 50h20m7 0h7" stroke="#1479bd" stroke-width="4.4"/>
-          </svg>Applications
+          <svg class="folder" viewBox="0 0 84 76"><use href="#application-folder"/></svg>Applications
         </div>
         <div class="drag-copy"><img src="assets/mark.webp" alt=""><i>+</i></div>
         <span class="pointer"></span>
